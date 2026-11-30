@@ -190,6 +190,9 @@ def render(project: Project):
     made, placeholders = 0, 0
     for s in project.shots:
         o = s.get("overlay")
+        stale = project.path("overlay", f'{s["id"]}.png')
+        if not o and stale.exists():
+            stale.unlink()  # overlay removed from shots.json
         if o:
             t = o["type"]
             if t == "chart":

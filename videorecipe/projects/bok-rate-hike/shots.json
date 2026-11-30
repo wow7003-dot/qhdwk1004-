@@ -97,9 +97,11 @@
       "image_prompt": "a balance seesaw with two large generic coins on each side, one side tilting down, world map silhouette in the background",
       "motion": "pan_left",
       "overlay": {
-        "type": "card",
-        "value": "[최신 환율]원",
-        "label": "원·달러 환율"
+        "type": "chips",
+        "items": [
+          "한·미 금리 차이",
+          "원화 가치"
+        ]
       }
     },
     {
@@ -208,11 +210,7 @@
       "duration_sec": 25,
       "image_prompt": "a trading desk with several monitors showing abstract candlestick charts, no numbers, evening light",
       "motion": "pan_right",
-      "overlay": {
-        "type": "card",
-        "value": "[당일 지수 변동]",
-        "label": "발표 당일 코스피"
-      }
+      "overlay": null
     },
     {
       "id": "s19",
@@ -220,11 +218,7 @@
       "duration_sec": 30,
       "image_prompt": "an empty press conference podium with many microphones, camera flashes in the background, no person",
       "motion": "zoom_in",
-      "overlay": {
-        "type": "quote",
-        "text": "[추가 인상에 대한 발언 원문]",
-        "by": "신현송 한국은행 총재"
-      }
+      "overlay": null
     },
     {
       "id": "s20",
