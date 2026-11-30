@@ -5,29 +5,286 @@
   "aspect": "16:9",
   "style": "flat editorial illustration, navy and gold palette, soft grain texture, clean shapes, 16:9, no text, no letters, no logos, no real people",
   "shots": [
-    {"id": "s01", "section": "1. 훅", "duration_sec": 8, "image_prompt": "a grand neoclassical central bank building at dusk, a large glowing upward arrow rising behind it", "motion": "zoom_in", "overlay": {"type": "card", "value": "3.25%", "label": "한국은행 기준금리"}},
-    {"id": "s02", "section": "1. 훅", "duration_sec": 7, "image_prompt": "a young adult at a kitchen table looking at bills and a smartphone, question mark shapes floating around, thoughtful mood", "motion": "pan_right", "overlay": null},
-    {"id": "s03", "section": "2. 결정 내용", "duration_sec": 20, "image_prompt": "a formal round conference table in a wood-paneled meeting room, empty leather chairs, documents and water glasses on the table", "motion": "zoom_in", "overlay": {"type": "lower_third", "text": "금융통화위원회 · [결정일]"}},
-    {"id": "s04", "section": "2. 결정 내용", "duration_sec": 30, "image_prompt": null, "motion": "none", "overlay": {"type": "chart", "source": "data/rate_history.json", "title": "한국은행 기준금리 추이"}},
-    {"id": "s05", "section": "2. 결정 내용", "duration_sec": 25, "image_prompt": "three connected buildings in a row, a large classical bank, a modern commercial bank, and a small family house, golden coins flowing between them along a path", "motion": "pan_right", "overlay": {"type": "chips", "items": ["한국은행", "시중은행", "내 대출·예금"]}},
-    {"id": "s06", "section": "3. 배경", "duration_sec": 20, "image_prompt": "three tall doors side by side in a calm corridor, one with a shopping basket emblem, one with a globe emblem, one with a house emblem", "motion": "zoom_in", "overlay": {"type": "chips", "items": ["물가", "환율", "가계부채"]}},
-    {"id": "s07", "section": "3. 배경", "duration_sec": 35, "image_prompt": "a supermarket shopping cart full of groceries, oversized blank price tags rising upward like balloons", "motion": "zoom_in", "overlay": {"type": "card", "value": "[최신 수치]%", "label": "소비자물가 상승률 (목표 2%)"}},
-    {"id": "s08", "section": "3. 배경", "duration_sec": 35, "image_prompt": "a balance seesaw with two large generic coins on each side, one side tilting down, world map silhouette in the background", "motion": "pan_left", "overlay": {"type": "card", "value": "[최신 환율]원", "label": "원·달러 환율"}},
-    {"id": "s09", "section": "3. 배경", "duration_sec": 35, "image_prompt": "a cluster of apartment towers standing on top of a tall stack of coins, the stack slightly wobbling", "motion": "zoom_out", "overlay": null},
-    {"id": "s10", "section": "3. 배경", "duration_sec": 25, "image_prompt": "a large magnifying glass hovering over one of three doors, warm spotlight on that door", "motion": "zoom_in", "overlay": {"type": "lower_third", "text": "핵심 사유: [보도자료 기준 핵심 사유]"}},
-    {"id": "s11", "section": "4. 생활 영향", "duration_sec": 15, "image_prompt": "an open leather wallet with four floating icons above it, a house, a piggy bank, a coin, and a stock chart line", "motion": "zoom_in", "overlay": {"type": "chips", "items": ["대출", "예금", "부동산", "환율·주식"]}},
-    {"id": "s12", "section": "4. 생활 영향", "duration_sec": 30, "image_prompt": "an office worker walking up a gentle slope carrying a heavy bag shaped like a house, the bag growing slightly larger", "motion": "pan_right", "overlay": null},
-    {"id": "s13", "section": "4. 생활 영향", "duration_sec": 25, "image_prompt": null, "motion": "none", "overlay": {"type": "calc", "lines": ["대출 1억 원 × 금리 0.25%p 상승", "= 연 약 25만 원", "= 월 약 2만 원"], "note": "인상 폭 확정 후 수정"}},
-    {"id": "s14", "section": "4. 생활 영향", "duration_sec": 25, "image_prompt": "a desk calendar with pages flipping, an hourglass beside it, and a loan contract with a pen", "motion": "zoom_in", "overlay": {"type": "chips", "items": ["금리 변동 주기 확인", "중도상환수수료 확인"]}},
-    {"id": "s15", "section": "4. 생활 영향", "duration_sec": 30, "image_prompt": "a cheerful piggy bank on a sunny windowsill, coins dropping in, a small plant growing beside it", "motion": "zoom_in", "overlay": {"type": "lower_third", "text": "가입 전 은행연합회 비교 공시 확인"}},
-    {"id": "s16", "section": "4. 생활 영향", "duration_sec": 30, "image_prompt": "a quiet apartment model house showroom, a few visitors in the distance, city skyline through large windows", "motion": "pan_left", "overlay": null},
-    {"id": "s17", "section": "4. 생활 영향", "duration_sec": 30, "image_prompt": "an abstract currency exchange counter with blank glowing display boards, coins and banknotes without any markings", "motion": "zoom_in", "overlay": null},
-    {"id": "s18", "section": "4. 생활 영향", "duration_sec": 25, "image_prompt": "a trading desk with several monitors showing abstract candlestick charts, no numbers, evening light", "motion": "pan_right", "overlay": {"type": "card", "value": "[당일 지수 변동]", "label": "발표 당일 코스피"}},
-    {"id": "s19", "section": "5. 전망", "duration_sec": 30, "image_prompt": "an empty press conference podium with many microphones, camera flashes in the background, no person", "motion": "zoom_in", "overlay": {"type": "quote", "text": "[추가 인상에 대한 발언 원문]", "by": "[총재명] 한국은행 총재"}},
-    {"id": "s20", "section": "5. 전망", "duration_sec": 30, "image_prompt": "a wall calendar with one date circled in gold, a cup of coffee and notebook on a desk below", "motion": "zoom_in", "overlay": {"type": "lower_third", "text": "다음 통화정책방향 회의 · [다음 회의일]"}},
-    {"id": "s21", "section": "5. 전망", "duration_sec": 30, "image_prompt": "a person on a hilltop holding binoculars, looking toward three distant landmarks, a shopping cart, an ocean liner, and a cluster of houses", "motion": "pan_right", "overlay": {"type": "chips", "items": ["소비자물가", "미국 연준", "가계대출"]}},
-    {"id": "s22", "section": "5. 전망", "duration_sec": 30, "image_prompt": "a road splitting into two paths under a calm sky, a blank signpost at the fork", "motion": "zoom_in", "overlay": null},
-    {"id": "s23", "section": "6. 마무리", "duration_sec": 20, "image_prompt": null, "motion": "none", "overlay": {"type": "summary", "title": "오늘의 핵심", "items": ["기준금리 연 3.25%로 인상", "변동금리 대출 이자 증가", "예금 금리 비교 후 가입"]}},
-    {"id": "s24", "section": "6. 마무리", "duration_sec": 10, "image_prompt": "a city skyline at golden hour with soft lights turning on, wide calm composition with empty space in the center", "motion": "zoom_out", "overlay": {"type": "subscribe"}}
+    {
+      "id": "s01",
+      "section": "1. 훅",
+      "duration_sec": 8,
+      "image_prompt": "a grand neoclassical central bank building at dusk, a large glowing upward arrow rising behind it",
+      "motion": "zoom_in",
+      "overlay": {
+        "type": "card",
+        "value": "3.25%",
+        "label": "한국은행 기준금리"
+      }
+    },
+    {
+      "id": "s02",
+      "section": "1. 훅",
+      "duration_sec": 7,
+      "image_prompt": "a young adult at a kitchen table looking at bills and a smartphone, question mark shapes floating around, thoughtful mood",
+      "motion": "pan_right",
+      "overlay": null
+    },
+    {
+      "id": "s03",
+      "section": "2. 결정 내용",
+      "duration_sec": 20,
+      "image_prompt": "a formal round conference table in a wood-paneled meeting room, empty leather chairs, documents and water glasses on the table",
+      "motion": "zoom_in",
+      "overlay": {
+        "type": "lower_third",
+        "text": "금융통화위원회 · 2026년 11월 26일"
+      }
+    },
+    {
+      "id": "s04",
+      "section": "2. 결정 내용",
+      "duration_sec": 30,
+      "image_prompt": null,
+      "motion": "none",
+      "overlay": {
+        "type": "chart",
+        "source": "data/rate_history.json",
+        "title": "한국은행 기준금리 추이"
+      }
+    },
+    {
+      "id": "s05",
+      "section": "2. 결정 내용",
+      "duration_sec": 25,
+      "image_prompt": "three connected buildings in a row, a large classical bank, a modern commercial bank, and a small family house, golden coins flowing between them along a path",
+      "motion": "pan_right",
+      "overlay": {
+        "type": "chips",
+        "items": [
+          "한국은행",
+          "시중은행",
+          "내 대출·예금"
+        ]
+      }
+    },
+    {
+      "id": "s06",
+      "section": "3. 배경",
+      "duration_sec": 20,
+      "image_prompt": "three tall doors side by side in a calm corridor, one with a shopping basket emblem, one with a globe emblem, one with a house emblem",
+      "motion": "zoom_in",
+      "overlay": {
+        "type": "chips",
+        "items": [
+          "물가",
+          "환율",
+          "가계부채"
+        ]
+      }
+    },
+    {
+      "id": "s07",
+      "section": "3. 배경",
+      "duration_sec": 35,
+      "image_prompt": "a supermarket shopping cart full of groceries, oversized blank price tags rising upward like balloons",
+      "motion": "zoom_in",
+      "overlay": {
+        "type": "card",
+        "value": "2.8%",
+        "label": "10월 소비자물가 상승률 (목표 2%)"
+      }
+    },
+    {
+      "id": "s08",
+      "section": "3. 배경",
+      "duration_sec": 35,
+      "image_prompt": "a balance seesaw with two large generic coins on each side, one side tilting down, world map silhouette in the background",
+      "motion": "pan_left",
+      "overlay": {
+        "type": "card",
+        "value": "[최신 환율]원",
+        "label": "원·달러 환율"
+      }
+    },
+    {
+      "id": "s09",
+      "section": "3. 배경",
+      "duration_sec": 35,
+      "image_prompt": "a cluster of apartment towers standing on top of a tall stack of coins, the stack slightly wobbling",
+      "motion": "zoom_out",
+      "overlay": null
+    },
+    {
+      "id": "s10",
+      "section": "3. 배경",
+      "duration_sec": 25,
+      "image_prompt": "a large magnifying glass hovering over one of three doors, warm spotlight on that door",
+      "motion": "zoom_in",
+      "overlay": {
+        "type": "lower_third",
+        "text": "반도체 호조 속 성장세 · 근원물가 오름세"
+      }
+    },
+    {
+      "id": "s11",
+      "section": "4. 생활 영향",
+      "duration_sec": 15,
+      "image_prompt": "an open leather wallet with four floating icons above it, a house, a piggy bank, a coin, and a stock chart line",
+      "motion": "zoom_in",
+      "overlay": {
+        "type": "chips",
+        "items": [
+          "대출",
+          "예금",
+          "부동산",
+          "환율·주식"
+        ]
+      }
+    },
+    {
+      "id": "s12",
+      "section": "4. 생활 영향",
+      "duration_sec": 30,
+      "image_prompt": "an office worker walking up a gentle slope carrying a heavy bag shaped like a house, the bag growing slightly larger",
+      "motion": "pan_right",
+      "overlay": null
+    },
+    {
+      "id": "s13",
+      "section": "4. 생활 영향",
+      "duration_sec": 25,
+      "image_prompt": null,
+      "motion": "none",
+      "overlay": {
+        "type": "calc",
+        "lines": [
+          "대출 1억 원 × 금리 0.25%p 상승",
+          "= 연 약 25만 원",
+          "= 월 약 2만 원"
+        ],
+        "note": "인상 폭 0.25%p 기준"
+      }
+    },
+    {
+      "id": "s14",
+      "section": "4. 생활 영향",
+      "duration_sec": 25,
+      "image_prompt": "a desk calendar with pages flipping, an hourglass beside it, and a loan contract with a pen",
+      "motion": "zoom_in",
+      "overlay": {
+        "type": "chips",
+        "items": [
+          "금리 변동 주기 확인",
+          "중도상환수수료 확인"
+        ]
+      }
+    },
+    {
+      "id": "s15",
+      "section": "4. 생활 영향",
+      "duration_sec": 30,
+      "image_prompt": "a cheerful piggy bank on a sunny windowsill, coins dropping in, a small plant growing beside it",
+      "motion": "zoom_in",
+      "overlay": {
+        "type": "lower_third",
+        "text": "가입 전 은행연합회 비교 공시 확인"
+      }
+    },
+    {
+      "id": "s16",
+      "section": "4. 생활 영향",
+      "duration_sec": 30,
+      "image_prompt": "a quiet apartment model house showroom, a few visitors in the distance, city skyline through large windows",
+      "motion": "pan_left",
+      "overlay": null
+    },
+    {
+      "id": "s17",
+      "section": "4. 생활 영향",
+      "duration_sec": 30,
+      "image_prompt": "an abstract currency exchange counter with blank glowing display boards, coins and banknotes without any markings",
+      "motion": "zoom_in",
+      "overlay": null
+    },
+    {
+      "id": "s18",
+      "section": "4. 생활 영향",
+      "duration_sec": 25,
+      "image_prompt": "a trading desk with several monitors showing abstract candlestick charts, no numbers, evening light",
+      "motion": "pan_right",
+      "overlay": {
+        "type": "card",
+        "value": "[당일 지수 변동]",
+        "label": "발표 당일 코스피"
+      }
+    },
+    {
+      "id": "s19",
+      "section": "5. 전망",
+      "duration_sec": 30,
+      "image_prompt": "an empty press conference podium with many microphones, camera flashes in the background, no person",
+      "motion": "zoom_in",
+      "overlay": {
+        "type": "quote",
+        "text": "[추가 인상에 대한 발언 원문]",
+        "by": "신현송 한국은행 총재"
+      }
+    },
+    {
+      "id": "s20",
+      "section": "5. 전망",
+      "duration_sec": 30,
+      "image_prompt": "a wall calendar with one date circled in gold, a cup of coffee and notebook on a desk below",
+      "motion": "zoom_in",
+      "overlay": {
+        "type": "lower_third",
+        "text": "다음 통화정책방향 회의 · 2027년 1월 14일"
+      }
+    },
+    {
+      "id": "s21",
+      "section": "5. 전망",
+      "duration_sec": 30,
+      "image_prompt": "a person on a hilltop holding binoculars, looking toward three distant landmarks, a shopping cart, an ocean liner, and a cluster of houses",
+      "motion": "pan_right",
+      "overlay": {
+        "type": "chips",
+        "items": [
+          "소비자물가",
+          "미국 연준",
+          "가계대출"
+        ]
+      }
+    },
+    {
+      "id": "s22",
+      "section": "5. 전망",
+      "duration_sec": 30,
+      "image_prompt": "a road splitting into two paths under a calm sky, a blank signpost at the fork",
+      "motion": "zoom_in",
+      "overlay": null
+    },
+    {
+      "id": "s23",
+      "section": "6. 마무리",
+      "duration_sec": 20,
+      "image_prompt": null,
+      "motion": "none",
+      "overlay": {
+        "type": "summary",
+        "title": "오늘의 핵심",
+        "items": [
+          "기준금리 연 3.25%로 인상",
+          "변동금리 대출 이자 증가",
+          "예금 금리 비교 후 가입"
+        ]
+      }
+    },
+    {
+      "id": "s24",
+      "section": "6. 마무리",
+      "duration_sec": 10,
+      "image_prompt": "a city skyline at golden hour with soft lights turning on, wide calm composition with empty space in the center",
+      "motion": "zoom_out",
+      "overlay": {
+        "type": "subscribe"
+      }
+    }
   ]
 }
