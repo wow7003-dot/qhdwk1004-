@@ -4,6 +4,7 @@ Why per paragraph: one long TTS call reads everything at one even pace with almo
 between ideas, which sounds stiff. Splitting lets us insert pauses (short between paragraphs,
 longer at '---' section breaks) the way a person would speak.
 """
+import os
 import re
 import shutil
 import subprocess
@@ -82,8 +83,14 @@ def write_srt(path: Path, cues):
 
 # ---- audio helpers -------------------------------------------------------------
 
+def _proxy_args():
+    # edge-tts (aiohttp) ignores HTTPS_PROXY unless passed explicitly
+    px = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
+    return ["--proxy", px] if px else []
+
+
 def tts(text: str, mp3: Path, srt: Path, voice: str, rate: str, pitch: str):
-    subprocess.run(["edge-tts", "--voice", voice, f"--rate={rate}", f"--pitch={pitch}", "--text", text,
+    subprocess.run(["edge-tts", *_proxy_args(), "--voice", voice, f"--rate={rate}", f"--pitch={pitch}", "--text", text,
                     "--write-media", str(mp3), "--write-subtitles", str(srt)], check=True)
 
 
@@ -156,7 +163,7 @@ def samples(project: Project, tts_fn=tts):
     """Same two sentences in every Korean voice × preset, to pick by ear."""
     if tts_fn is tts:
         _need_edge_tts()
-        listing = subprocess.run(["edge-tts", "--list-voices"], capture_output=True, text=True, check=True).stdout
+        listing = subprocess.run(["edge-tts", *_proxy_args(), "--list-voices"], capture_output=True, text=True, check=True).stdout
         voices = sorted(set(re.findall(r"ko-KR-\w+Neural", listing))) or [PRESETS["friendly"]["voice"]]
     else:
         voices = [PRESETS["friendly"]["voice"]]
