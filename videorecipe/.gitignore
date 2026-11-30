@@ -1,0 +1,7 @@
+__pycache__/
+projects/*/overlay/
+projects/*/clip/
+projects/*/voice/
+projects/*/out/
+projects/*/project.json
+projects/*/img/*_placeholder.png
