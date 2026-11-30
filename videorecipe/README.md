@@ -32,6 +32,30 @@ python run.py projects/bok-rate-hike all --preview
 python run.py projects/bok-rate-hike all
 ```
 
-- `voice`는 `script.txt`에 `[ ]` 확인 항목이 남아 있으면 멈춘다(시험용 `--allow-placeholders`). 음성은 `--voice ko-KR-InJoonNeural`(남성)로 바꿀 수 있다.
+- `voice`는 기본으로 `script_friendly.txt`(해요체 원고)를 `friendly` 프리셋으로 읽는다. 원고에 `[ ]` 확인 항목이 남아 있으면 멈춘다(시험용 `--allow-placeholders`).
 - `voice/voice.mp3`가 있으면 컷 길이를 음성 길이에 맞춰 비례 조정하고, `voice/subs.srt`를 화면에 입힌다.
 - `--preview`는 960x540 빠른 렌더(`out/preview.mp4`), 없으면 1080p(`out/final_1080p.mp4`).
+
+## 목소리를 부드럽고 친근하게
+
+딱딱하게 들리는 원인은 대개 세 가지다. 뉴스체 원고, 쉼 없는 한 번에 읽기, 기본 속도·톤. `voice` 단계는 이렇게 처리한다.
+
+| 처리 | 내용 |
+| --- | --- |
+| 원고 | `script_friendly.txt`: '~해요'체, 짧은 문장, 시청자에게 말 거는 문장 |
+| 쉼 | 문단마다 따로 읽고 사이에 0.55초, `---` 구간 경계에 1.1초 쉼 |
+| 속도·톤 | `friendly` 프리셋: 속도 -4%, 음높이 +3Hz |
+| 후처리 | 저음 잡음 제거, 중저음 살짝 보강, 날카로운 고음 완화, 가벼운 압축, 유튜브 음량(-16 LUFS) |
+| 배경음 | `audio/bgm.mp3`를 넣으면 목소리 아래에 작게 깔리고, 말할 때 더 줄어들며, 끝에서 3초 페이드아웃 |
+
+목소리 고르기: 아래 명령은 같은 두 문장을 한국어 음성 전부 × 프리셋 3종으로 만들어 `voice/samples/`에 저장한다. 들어 보고 마음에 드는 조합으로 실행한다.
+
+```bash
+python run.py projects/bok-rate-hike voice-samples
+```
+
+```bash
+python run.py projects/bok-rate-hike voice --voice ko-KR-InJoonNeural --preset calm
+```
+
+속도·음높이는 `--rate -6% --pitch +2Hz`처럼 직접 조정할 수 있다. 배경음은 Pixabay Music처럼 상업 이용이 가능한 곡만 쓴다.

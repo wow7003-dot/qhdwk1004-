@@ -5,3 +5,4 @@ projects/*/voice/
 projects/*/out/
 projects/*/project.json
 projects/*/img/*_placeholder.png
+projects/*/audio/

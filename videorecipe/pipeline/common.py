@@ -86,5 +86,6 @@ def probe_duration(path: Path) -> float:
 
 
 def run(cmd: list[str]):
-    print("  $", " ".join(str(c) for c in cmd[:6]), "..." if len(cmd) > 6 else "")
+    if os.environ.get("VR_VERBOSE"):
+        print("  $", " ".join(str(c) for c in cmd[:6]), "..." if len(cmd) > 6 else "")
     subprocess.run([str(c) for c in cmd], check=True)

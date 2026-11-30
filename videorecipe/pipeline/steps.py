@@ -1,26 +1,7 @@
-"""Pipeline steps: voice (Edge TTS), clips (FFmpeg Ken Burns), compose (FFmpeg)."""
-import shutil
-import subprocess
-
-from .common import H, W, Project, font_family_name, run
+"""Pipeline steps: clips (FFmpeg Ken Burns) and compose (FFmpeg). Voice lives in voice.py."""
+from .common import H, W, Project, font_family_name, probe_duration, run
 
 FPS = 30
-
-
-# ---- voice -------------------------------------------------------------------
-
-def voice(project: Project, voice_name: str, rate: str, allow_placeholders: bool):
-    text_file = project.path("script.txt")
-    text = text_file.read_text(encoding="utf-8")
-    if "[" in text and not allow_placeholders:
-        raise SystemExit("script.txt에 아직 [ ] 확인 항목이 남아 있습니다. 채운 뒤 다시 실행하세요 "
-                         "(시험용이면 --allow-placeholders).")
-    if not shutil.which("edge-tts"):
-        raise SystemExit("edge-tts가 없습니다: pip install edge-tts")
-    run(["edge-tts", "--voice", voice_name, f"--rate={rate}", "-f", text_file,
-         "--write-media", project.path("voice", "voice.mp3"),
-         "--write-subtitles", project.path("voice", "subs.srt")])
-    project.mark("voice", voice=voice_name, rate=rate)
 
 
 # ---- clips -------------------------------------------------------------------
@@ -84,23 +65,43 @@ def compose(project: Project, preview: bool):
     out = project.path("out", name)
     voice_mp3 = project.path("voice", "voice.mp3")
     subs = project.path("voice", "subs.srt")
+    bgm = next((p for p in sorted(project.path("audio").glob("bgm.*")) if p.suffix.lower() in
+                (".mp3", ".wav", ".m4a", ".ogg")), None) if project.path("audio").exists() else None
+    has_voice = voice_mp3.exists()
+    use_bgm = bool(bgm and has_voice)
+
     cmd = ["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst]
-    if voice_mp3.exists():
+    if has_voice:
         cmd += ["-i", voice_mp3]
-    vf = []
+    if use_bgm:
+        cmd += ["-stream_loop", "-1", "-i", bgm]
+
+    graph, vmap, amap = [], "0:v", "1:a" if has_voice else None
     if subs.exists():
         style = f"FontName={font_family_name()},FontSize=22,Outline=2,MarginV=40"
-        vf = ["-vf", f"subtitles='{subs.as_posix()}':force_style='{style}'"]
-    if vf:
-        cmd += vf + ["-c:v", "libx264", "-preset", "veryfast" if preview else "medium", "-pix_fmt", "yuv420p"]
+        graph.append(f"[0:v]subtitles='{subs.as_posix()}':force_style='{style}'[v]")
+        vmap = "[v]"
+    if use_bgm:
+        # soft bed under the narration: quiet, ducks further while she speaks, fades at the end
+        end = probe_duration(voice_mp3)
+        graph.append("[1:a]asplit[n1][n2];"
+                     "[2:a]volume=0.22[b];"
+                     "[b][n2]sidechaincompress=threshold=0.02:ratio=10:attack=30:release=600[bd];"
+                     f"[n1][bd]amix=inputs=2:duration=first:normalize=0,afade=t=out:st={max(0, end - 3):.2f}:d=3[a]")
+        amap = "[a]"
+    if graph:
+        cmd += ["-filter_complex", ";".join(graph)]
+    cmd += ["-map", vmap]
+    if subs.exists():
+        cmd += ["-c:v", "libx264", "-preset", "veryfast" if preview else "medium", "-pix_fmt", "yuv420p"]
     else:
         cmd += ["-c:v", "copy"]
-    if voice_mp3.exists():
-        cmd += ["-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "192k"]
+    if amap:
+        cmd += ["-map", amap, "-c:a", "aac", "-b:a", "192k"]
     cmd += ["-movflags", "+faststart", out]
     run(cmd)
     project.mark("compose", output=str(out.relative_to(project.root)),
-                 voice=voice_mp3.exists(), subtitles=subs.exists())
+                 voice=has_voice, subtitles=subs.exists(), bgm=bgm.name if use_bgm else None)
     print(f"  → {out}")
 
 
