@@ -58,7 +58,7 @@ def card(o):
     img = blank(); d = ImageDraw.Draw(img)
     fv, fl = font(150), font(46)
     w = max(text_w(d, o["value"], fv), text_w(d, o["label"], fl)) + 120
-    x0, y0 = 100, H - 420
+    x0, y0 = 100, H - 560
     d.rounded_rectangle([x0, y0, x0 + w, y0 + 320], 28, fill=PANEL)
     d.rectangle([x0, y0 + 40, x0 + 10, y0 + 280], fill=GOLD)
     d.text((x0 + 60, y0 + 30), o["value"], font=fv, fill=GOLD)
@@ -70,7 +70,7 @@ def lower_third(o):
     img = blank(); d = ImageDraw.Draw(img)
     f = font(52)
     w = text_w(d, o["text"], f) + 100
-    y0 = H - 230
+    y0 = H - 360
     d.rounded_rectangle([80, y0, 80 + w, y0 + 110], 18, fill=PANEL)
     d.rectangle([80, y0, 92, y0 + 110], fill=GOLD)
     d.text((130, y0 + 24), o["text"], font=f, fill=WHITE)
@@ -82,7 +82,7 @@ def chips(o):
     f = font(50); gap = 36; pad = 50
     widths = [text_w(d, t, f) + pad * 2 for t in o["items"]]
     x = (W - (sum(widths) + gap * (len(widths) - 1))) // 2
-    y0 = H - 240
+    y0 = H - 360
     for t, w in zip(o["items"], widths):
         d.rounded_rectangle([x, y0, x + w, y0 + 100], 50, fill=PANEL, outline=GOLD, width=4)
         d.text((x + pad, y0 + 20), t, font=f, fill=WHITE)
@@ -114,7 +114,7 @@ def chart(o, project: Project):
         msg = "데이터 입력 필요: data/rate_history.json에 2개 이상의 값을 넣으세요"
         d.text(((W - text_w(d, msg, font(44))) // 2, H // 2), msg, font=font(44), fill=GOLD)
         return img
-    x0, x1, y0, y1 = 220, W - 220, 300, H - 200
+    x0, x1, y0, y1 = 220, W - 220, 300, H - 320
     vals = [p["value"] for p in pts]
     lo, hi = min(vals), max(vals)
     pad = max((hi - lo) * 0.2, 0.25)
@@ -142,7 +142,7 @@ def calc(o):
         d.text(((W - text_w(d, ln, f)) // 2, y), ln, font=f, fill=WHITE if i == 0 else GOLD)
         y += 170
     if o.get("note"):
-        d.text(((W - text_w(d, o["note"], font(34))) // 2, H - 140), "※ " + o["note"], font=font(34), fill=MUTED)
+        d.text(((W - text_w(d, o["note"], font(34))) // 2, H - 300), "※ " + o["note"], font=font(34), fill=MUTED)
     return img
 
 
@@ -164,7 +164,7 @@ def subscribe(o, project: Project):
     f = font(56)
     t = "구독 · 알림 설정"
     w = text_w(d, t, f) + 140
-    x0, y0 = (W - w) // 2, H - 300
+    x0, y0 = (W - w) // 2, H - 420
     d.rounded_rectangle([x0, y0, x0 + w, y0 + 120], 60, fill=(204, 0, 0, 240))
     d.text((x0 + 70, y0 + 26), t, font=f, fill=WHITE)
     ch = project.shots_doc.get("channel", "")

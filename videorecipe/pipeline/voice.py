@@ -76,6 +76,40 @@ def read_srt(path: Path):
     return cues
 
 
+MAX_CHARS = 28  # one comfortable line of Korean on a 16:9 frame
+
+
+def _chunks(text: str, limit: int = MAX_CHARS):
+    """Break at commas/sentence ends first, then at spaces, keeping each piece <= limit."""
+    out, cur = [], ""
+    for word in text.split():
+        trial = f"{cur} {word}".strip()
+        if cur and len(trial) > limit:
+            out.append(cur); cur = word
+        else:
+            cur = trial
+        if cur.endswith((",", ".", "?", "!")) and len(cur) >= limit * 0.5:
+            out.append(cur); cur = ""
+    if cur:
+        out.append(cur)
+    return out
+
+
+def split_long(cues, limit: int = MAX_CHARS):
+    """Split long cues into short ones; time is shared in proportion to characters."""
+    res = []
+    for a, b, text in cues:
+        text = text.strip().strip('"').replace('", "', ' "').strip()
+        parts = _chunks(text, limit) if len(text) > limit else [text]
+        total = sum(len(x) for x in parts) or 1
+        t = a
+        for x in parts:
+            d = (b - a) * len(x) / total
+            res.append((t, t + d, x)); t += d
+    # TTS cue times can overlap by a few ms; overlapping cues get stacked on screen
+    return [(a, min(b, res[i + 1][0]) if i + 1 < len(res) else b, x) for i, (a, b, x) in enumerate(res)]
+
+
 def write_srt(path: Path, cues):
     path.write_text("".join(f"{i}\n{_ts(a)} --> {_ts(b)}\n{t}\n\n" for i, (a, b, t) in enumerate(cues, 1)),
                     encoding="utf-8")
@@ -133,6 +167,7 @@ def make_voice(project: Project, preset: str, voice: str | None, rate: str | Non
 
     parts = project.path("voice", "parts"); parts.mkdir(parents=True, exist_ok=True)
     wavs, cues, t = [], [], 0.0
+    sections = [0.0]
     for i, (para, kind) in enumerate(items, 1):
         mp3, srt, wav = parts / f"p{i:02d}.mp3", parts / f"p{i:02d}.srt", parts / f"p{i:02d}.wav"
         tts_fn(para, mp3, srt, cfg["voice"], cfg["rate"], cfg["pitch"])
@@ -146,6 +181,8 @@ def make_voice(project: Project, preset: str, voice: str | None, rate: str | Non
             _silence(sil, gap)
             wavs.append(sil)
             t += gap
+            if kind == "section":
+                sections.append(round(t, 3))
 
     lst = parts / "concat.txt"
     lst.write_text("".join(f"file '{w.name}'\n" for w in wavs), encoding="utf-8")
@@ -153,10 +190,11 @@ def make_voice(project: Project, preset: str, voice: str | None, rate: str | Non
     run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", 0, "-i", lst, "-c", "copy", raw])
     out = project.path("voice", "voice.mp3")
     run(["ffmpeg", "-y", "-v", "error", "-i", raw, "-af", WARM_CHAIN, "-ar", 44100, "-b:a", "192k", out])
+    cues = split_long(cues)
     write_srt(project.path("voice", "subs.srt"), cues)
     total = probe_duration(out)
     print(f"  → voice.mp3 {total:.1f}초, 자막 {len(cues)}줄")
-    project.mark("voice", preset=preset, script=src.name, seconds=round(total, 1), **cfg)
+    project.mark("voice", preset=preset, script=src.name, seconds=round(total, 1), sections=sections, **cfg)
 
 
 def samples(project: Project, tts_fn=tts):

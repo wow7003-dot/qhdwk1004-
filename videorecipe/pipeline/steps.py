@@ -78,7 +78,8 @@ def compose(project: Project, preview: bool):
 
     graph, vmap, amap = [], "0:v", "1:a" if has_voice else None
     if subs.exists():
-        style = f"FontName={font_family_name()},FontSize=22,Outline=2,MarginV=40"
+        style = (f"FontName={font_family_name()},FontSize=20,BorderStyle=3,Outline=8,Shadow=0,"
+                 "BackColour=&H70000000,OutlineColour=&H70000000,MarginV=28")
         graph.append(f"[0:v]subtitles='{subs.as_posix()}':force_style='{style}'[v]")
         vmap = "[v]"
     if use_bgm:

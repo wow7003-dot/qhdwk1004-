@@ -70,11 +70,25 @@ class Project:
         """Shot durations, stretched to the narration length when voice.mp3 exists."""
         base = [float(s["duration_sec"]) for s in self.shots]
         voice = self.path("voice", "voice.mp3")
-        if voice.exists():
-            total = probe_duration(voice)
-            scale = total / sum(base)
+        if not voice.exists():
+            return base
+        total = probe_duration(voice)
+        names = []
+        for s in self.shots:
+            if not names or names[-1] != s["section"]:
+                names.append(s["section"])
+        starts = self.state()["steps"].get("voice", {}).get("sections", [])
+        if len(starts) != len(names):
+            scale = total / sum(base)  # no section map: stretch evenly
             return [round(d * scale, 3) for d in base]
-        return base
+        bounds = starts + [total]
+        out = []
+        for i, name in enumerate(names):
+            idx = [k for k, s in enumerate(self.shots) if s["section"] == name]
+            span = bounds[i + 1] - bounds[i]
+            sub = sum(base[k] for k in idx)
+            out += [base[k] * span / sub for k in idx]
+        return [round(d, 3) for d in out]
 
 
 def probe_duration(path: Path) -> float:
