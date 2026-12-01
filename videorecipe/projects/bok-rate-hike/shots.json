@@ -15,7 +15,8 @@
         "type": "card",
         "value": "3.25%",
         "label": "한국은행 기준금리"
-      }
+      },
+      "stock_query": "bank building columns"
     },
     {
       "id": "s02",
@@ -23,7 +24,8 @@
       "duration_sec": 7,
       "image_prompt": "a young adult at a kitchen table looking at bills and a smartphone, question mark shapes floating around, thoughtful mood",
       "motion": "pan_right",
-      "overlay": null
+      "overlay": null,
+      "stock_query": "bills calculator"
     },
     {
       "id": "s03",
@@ -34,7 +36,8 @@
       "overlay": {
         "type": "lower_third",
         "text": "금융통화위원회 · 2026년 11월 26일"
-      }
+      },
+      "stock_query": "conference room table"
     },
     {
       "id": "s04",
@@ -61,7 +64,8 @@
           "시중은행",
           "내 대출·예금"
         ]
-      }
+      },
+      "stock_query": "coins house money"
     },
     {
       "id": "s06",
@@ -76,7 +80,8 @@
           "환율",
           "가계부채"
         ]
-      }
+      },
+      "stock_query": "doors corridor"
     },
     {
       "id": "s07",
@@ -88,7 +93,8 @@
         "type": "card",
         "value": "2.8%",
         "label": "10월 소비자물가 상승률 (목표 2%)"
-      }
+      },
+      "stock_query": "shopping cart supermarket"
     },
     {
       "id": "s08",
@@ -102,7 +108,8 @@
           "한·미 금리 차이",
           "원화 가치"
         ]
-      }
+      },
+      "stock_query": "dollar currency exchange"
     },
     {
       "id": "s09",
@@ -110,7 +117,8 @@
       "duration_sec": 35,
       "image_prompt": "a cluster of apartment towers standing on top of a tall stack of coins, the stack slightly wobbling",
       "motion": "zoom_out",
-      "overlay": null
+      "overlay": null,
+      "stock_query": "apartment buildings"
     },
     {
       "id": "s10",
@@ -121,7 +129,8 @@
       "overlay": {
         "type": "lower_third",
         "text": "반도체 호조 속 성장세 · 근원물가 오름세"
-      }
+      },
+      "stock_query": "magnifying glass"
     },
     {
       "id": "s11",
@@ -137,7 +146,8 @@
           "부동산",
           "환율·주식"
         ]
-      }
+      },
+      "stock_query": "wallet money"
     },
     {
       "id": "s12",
@@ -145,7 +155,8 @@
       "duration_sec": 30,
       "image_prompt": "an office worker walking up a gentle slope carrying a heavy bag shaped like a house, the bag growing slightly larger",
       "motion": "pan_right",
-      "overlay": null
+      "overlay": null,
+      "stock_query": "mortgage house keys"
     },
     {
       "id": "s13",
@@ -175,7 +186,8 @@
           "금리 변동 주기 확인",
           "중도상환수수료 확인"
         ]
-      }
+      },
+      "stock_query": "calendar hourglass"
     },
     {
       "id": "s15",
@@ -186,7 +198,8 @@
       "overlay": {
         "type": "lower_third",
         "text": "가입 전 은행연합회 비교 공시 확인"
-      }
+      },
+      "stock_query": "piggy bank coins"
     },
     {
       "id": "s16",
@@ -194,7 +207,8 @@
       "duration_sec": 30,
       "image_prompt": "a quiet apartment model house showroom, a few visitors in the distance, city skyline through large windows",
       "motion": "pan_left",
-      "overlay": null
+      "overlay": null,
+      "stock_query": "apartment interior"
     },
     {
       "id": "s17",
@@ -202,7 +216,8 @@
       "duration_sec": 30,
       "image_prompt": "an abstract currency exchange counter with blank glowing display boards, coins and banknotes without any markings",
       "motion": "zoom_in",
-      "overlay": null
+      "overlay": null,
+      "stock_query": "currency banknotes"
     },
     {
       "id": "s18",
@@ -210,7 +225,8 @@
       "duration_sec": 25,
       "image_prompt": "a trading desk with several monitors showing abstract candlestick charts, no numbers, evening light",
       "motion": "pan_right",
-      "overlay": null
+      "overlay": null,
+      "stock_query": "stock market chart"
     },
     {
       "id": "s19",
@@ -218,7 +234,8 @@
       "duration_sec": 30,
       "image_prompt": "an empty press conference podium with many microphones, camera flashes in the background, no person",
       "motion": "zoom_in",
-      "overlay": null
+      "overlay": null,
+      "stock_query": "microphone stage empty"
     },
     {
       "id": "s20",
@@ -229,7 +246,8 @@
       "overlay": {
         "type": "lower_third",
         "text": "다음 통화정책방향 회의 · 2027년 1월 14일"
-      }
+      },
+      "stock_query": "calendar date"
     },
     {
       "id": "s21",
@@ -244,7 +262,8 @@
           "미국 연준",
           "가계대출"
         ]
-      }
+      },
+      "stock_query": "binoculars landscape"
     },
     {
       "id": "s22",
@@ -252,7 +271,8 @@
       "duration_sec": 30,
       "image_prompt": "a road splitting into two paths under a calm sky, a blank signpost at the fork",
       "motion": "zoom_in",
-      "overlay": null
+      "overlay": null,
+      "stock_query": "fork in the road"
     },
     {
       "id": "s23",
@@ -278,7 +298,8 @@
       "motion": "zoom_out",
       "overlay": {
         "type": "subscribe"
-      }
+      },
+      "stock_query": "seoul skyline night"
     }
   ]
 }

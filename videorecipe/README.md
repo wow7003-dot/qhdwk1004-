@@ -17,7 +17,7 @@ FFmpeg가 PATH에 있어야 한다. 한글 폰트는 맑은 고딕(Windows)·App
 | `shots.json` | 컷 목록, 이미지 프롬프트, 움직임, 2D 오버레이 | Claude 초안 → 사람 검수 |
 | `script.txt` | 내레이션 원고 (TTS 입력) | Claude 초안 → 사람 검수 |
 | `data/rate_history.json` | 기준금리 그래프 데이터 | 한국은행 ECOS에서 확인 |
-| `img/s01.png` … | 컷별 AI 이미지 (`image_prompt` + `style`) | ChatGPT / Gemini |
+| `img/s01.jpg` … | 컷별 이미지: `stock` 단계가 Pixabay에서 `stock_query`로 받음, 또는 AI 이미지(`image_prompt` + `style`)를 같은 이름으로 넣기 | 스크립트 / ChatGPT |
 | `overlay/`, `clip/`, `voice/`, `out/` | 생성물 | 스크립트 |
 
 이미지가 없는 컷은 프롬프트가 적힌 자리표시 이미지로 대신 렌더된다. 실제 이미지를 `img/sXX.png`로 넣고 다시 돌리면 교체된다.
@@ -59,3 +59,9 @@ python run.py projects/bok-rate-hike voice --voice ko-KR-InJoonNeural --preset c
 ```
 
 속도·음높이는 `--rate -6% --pitch +2Hz`처럼 직접 조정할 수 있다. 배경음은 Pixabay Music처럼 상업 이용이 가능한 곡만 쓴다.
+
+## 무료 이미지(Pixabay)
+
+`stock` 단계는 `PIXABAY_API_KEY`로 컷마다 `stock_query`를 검색해 첫 결과를 `img/sXX.jpg`로 받고, 출처를 `img/credits.json`에 남긴다. 상업 이용 가능, 출처 표기 의무 없음. 실존 인물(정치인 등)이 나온 사진은 쓰지 않는다. 마음에 안 드는 컷은 파일을 지우고 `stock_query`를 바꿔 다시 실행한다.
+
+Gemini API의 이미지 모델은 무료 한도가 0이라(2026년 12월 확인) 유료 결제 없이는 쓸 수 없다.
