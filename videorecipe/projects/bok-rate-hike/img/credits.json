@@ -47,12 +47,6 @@
     "user": "Pexels",
     "query": "apartment buildings"
   },
-  "s10": {
-    "pixabay_id": 2681173,
-    "page": "https://pixabay.com/photos/magnifying-glass-detective-lens-2681173/",
-    "user": "bluebudgie",
-    "query": "magnifying glass"
-  },
   "s11": {
     "pixabay_id": 1013789,
     "page": "https://pixabay.com/photos/wallet-cash-pocket-credit-card-1013789/",
@@ -124,5 +118,11 @@
     "page": "https://pixabay.com/photos/microphone-performance-stage-2574511/",
     "user": "StockSnap",
     "query": "microphone stage empty"
+  },
+  "s10": {
+    "pixabay_id": 3180075,
+    "page": "https://pixabay.com/photos/magnifying-glass-3180075/",
+    "user": "Bru-nO",
+    "query": "magnifying glass"
   }
 }
