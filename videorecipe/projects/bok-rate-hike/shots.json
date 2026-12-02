@@ -301,5 +301,47 @@
       },
       "stock_query": "seoul skyline night"
     }
+  ],
+  "thumbnails": [
+    {
+      "name": "A",
+      "bg": "s01.jpg",
+      "tag": "오늘의뉴스 · 한국은행",
+      "lines": [
+        [
+          "기준금리 3.25%",
+          "gold"
+        ],
+        [
+          "내 대출 이자",
+          "white"
+        ],
+        [
+          "얼마나 늘까?",
+          "white"
+        ]
+      ],
+      "arrow": true
+    },
+    {
+      "name": "B",
+      "bg": "s12.jpg",
+      "tag": "금리 인상",
+      "lines": [
+        [
+          "대출 1억이면",
+          "white"
+        ],
+        [
+          "월 2만 원 ↑",
+          "gold"
+        ],
+        [
+          "예금은 기회?",
+          "white"
+        ]
+      ],
+      "arrow": false
+    }
   ]
 }
