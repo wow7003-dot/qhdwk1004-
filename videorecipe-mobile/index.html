@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VideoRecipe AI Explorer PRO MOBILE</title>
+<meta name="description" content="유튜브 영상·채널 검색, 조회수 배율, 관심 채널 분석, AI 분석 모바일 웹앱">
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VideoRecipe">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <img src="icons/icon-192.png" alt="" class="logo">
+    <div><b>VideoRecipe</b> <span class="pro">PRO</span><small>AI Explorer MOBILE 1.0</small></div>
+  </div>
+  <div class="quota" id="quota" title="오늘 사용한 YouTube API 유닛 (무료 10,000)">0 / 10,000</div>
+</header>
+
+<main id="main">
+  <!-- 영상 검색 -->
+  <section class="view active" id="view-videos">
+    <form class="searchbar" id="videoForm">
+      <input id="videoQ" type="search" placeholder="키워드로 영상 검색 (예: 다이어트 레시피)" enterkeyhint="search" autocomplete="off">
+      <button type="button" class="icon-btn" id="filterBtn" aria-label="필터">⚙︎</button>
+      <button class="primary">검색</button>
+    </form>
+    <div class="filters hidden" id="filters">
+      <label>기간<select id="fPeriod">
+        <option value="">전체</option><option value="1">24시간</option><option value="7">1주</option>
+        <option value="30" selected>1개월</option><option value="90">3개월</option><option value="180">6개월</option><option value="365">1년</option>
+      </select></label>
+      <label>형식<select id="fType">
+        <option value="all">전체</option><option value="shorts">쇼츠(≤3분)</option><option value="long">롱폼</option>
+      </select></label>
+      <label>길이(API)<select id="fDuration">
+        <option value="any">전체</option><option value="short">4분 미만</option><option value="medium">4~20분</option><option value="long">20분 이상</option>
+      </select></label>
+      <label>정렬(API)<select id="fOrder">
+        <option value="relevance">관련도</option><option value="viewCount">조회수</option><option value="date">최신</option><option value="rating">평점</option>
+      </select></label>
+      <label>최소 조회수<select id="fMinViews">
+        <option value="0">제한 없음</option><option value="1000">1천+</option><option value="10000">1만+</option><option value="100000">10만+</option><option value="1000000">100만+</option>
+      </select></label>
+      <label>최소 배율<select id="fMinMult">
+        <option value="0">제한 없음</option><option value="0.5">0.5x+</option><option value="1">1x+</option><option value="3">3x+</option><option value="10">10x+</option>
+      </select></label>
+      <label>최대 구독자<select id="fMaxSubs">
+        <option value="0">제한 없음</option><option value="10000">1만 이하</option><option value="100000">10만 이하</option><option value="1000000">100만 이하</option>
+      </select></label>
+      <label>결과 정렬<select id="fSort">
+        <option value="multiplier">배율 높은순</option><option value="views">조회수순</option><option value="viewsPerDay">일평균 조회수</option>
+        <option value="engagement">참여율</option><option value="date">최신순</option><option value="api">API 순서</option>
+      </select></label>
+    </div>
+    <div class="chips" id="historyChips"></div>
+    <div class="toolbar hidden" id="videoToolbar">
+      <span id="videoCount"></span>
+      <div>
+        <button class="ghost" id="aiListBtn">🤖 AI 트렌드 분석</button>
+        <button class="ghost" id="csvBtn">CSV</button>
+      </div>
+    </div>
+    <div id="videoResults" class="list"></div>
+    <button class="ghost wide hidden" id="moreBtn">더 보기 (+100 유닛)</button>
+  </section>
+
+  <!-- 채널 검색 -->
+  <section class="view" id="view-channels">
+    <form class="searchbar" id="channelForm">
+      <input id="channelQ" type="search" placeholder="채널명, @핸들, 채널ID(UC...)" enterkeyhint="search" autocomplete="off">
+      <button class="primary">검색</button>
+    </form>
+    <div class="filters inline">
+      <label>최소 구독자<select id="cMinSubs">
+        <option value="0">제한 없음</option><option value="1000">1천+</option><option value="10000">1만+</option><option value="100000">10만+</option><option value="1000000">100만+</option>
+      </select></label>
+      <label>정렬<select id="cSort">
+        <option value="relevance">관련도</option><option value="subs">구독자순</option><option value="views">총 조회수순</option><option value="avg">영상당 평균 조회수</option>
+      </select></label>
+    </div>
+    <div id="channelResults" class="list"></div>
+  </section>
+
+  <!-- 보관함 -->
+  <section class="view" id="view-library">
+    <div class="toolbar">
+      <span id="libCount"></span>
+      <div>
+        <button class="ghost" id="libAiBtn">🤖 보관함 AI 분석</button>
+        <button class="ghost" id="libCsvBtn">CSV</button>
+      </div>
+    </div>
+    <input id="libFilter" type="search" class="full" placeholder="보관함 내 검색 (제목·채널·메모)">
+    <div id="libraryResults" class="list"></div>
+  </section>
+
+  <!-- 관심 채널 -->
+  <section class="view" id="view-favs">
+    <div class="toolbar">
+      <span id="favCount"></span>
+      <button class="primary" id="compareBtn">📊 전체 비교 분석</button>
+    </div>
+    <div id="compareResult"></div>
+    <div id="favResults" class="list"></div>
+  </section>
+
+  <!-- 설정 -->
+  <section class="view" id="view-settings">
+    <div class="card pad">
+      <h3>🔑 API 키 (기기에만 저장)</h3>
+      <label class="field">YouTube Data API v3 키 <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">발급 ↗</a>
+        <input id="sYt" type="password" autocomplete="off" placeholder="AIza...">
+      </label>
+      <label class="field">Gemini API 키 (선택, 무료) <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">발급 ↗</a>
+        <input id="sGem" type="password" autocomplete="off" placeholder="AIza...">
+      </label>
+      <label class="field">Gemini 모델
+        <input id="sModel" list="modelList" placeholder="gemini-2.5-flash">
+        <datalist id="modelList">
+          <option value="gemini-2.5-flash"><option value="gemini-2.5-flash-lite"><option value="gemini-2.5-pro"><option value="gemini-flash-latest">
+        </datalist>
+      </label>
+      <label class="field">AI 모드
+        <select id="sMode">
+          <option value="auto">자동 (Gemini 키 있으면 Gemini, 없으면 로컬)</option>
+          <option value="gemini">Gemini만</option>
+          <option value="local">로컬 분석만 (완전 무료·키 불필요)</option>
+        </select>
+      </label>
+      <div class="row2">
+        <label class="field">국가<select id="sRegion">
+          <option value="KR">한국</option><option value="US">미국</option><option value="JP">일본</option><option value="GB">영국</option><option value="IN">인도</option><option value="VN">베트남</option><option value="TW">대만</option>
+        </select></label>
+        <label class="field">언어<select id="sLang">
+          <option value="ko">한국어</option><option value="en">영어</option><option value="ja">일본어</option><option value="vi">베트남어</option><option value="zh-Hant">중국어(번체)</option>
+        </select></label>
+      </div>
+      <div class="btns">
+        <button class="primary" id="saveSettings">저장</button>
+        <button class="ghost" id="testKeys">키 테스트</button>
+      </div>
+      <p class="hint" id="testResult"></p>
+    </div>
+    <div class="card pad">
+      <h3>💾 백업 / 복원</h3>
+      <p class="hint">보관함·관심 채널·검색기록은 이 기기 브라우저에만 저장됩니다. 기기를 바꿀 때 백업 파일을 사용하세요.</p>
+      <div class="btns">
+        <button class="ghost" id="backupBtn">백업 파일 저장</button>
+        <label class="ghost filebtn">복원<input type="file" id="restoreFile" accept="application/json,.json" hidden></label>
+        <button class="danger" id="clearHistory">검색기록 삭제</button>
+      </div>
+    </div>
+    <div class="card pad">
+      <h3>📲 홈 화면에 설치</h3>
+      <p class="hint"><b>아이폰</b>: Safari → 공유 버튼(□↑) → "홈 화면에 추가"<br><b>안드로이드</b>: Chrome → ⋮ 메뉴 → "앱 설치" 또는 "홈 화면에 추가"</p>
+      <button class="primary hidden" id="installBtn">앱 설치하기</button>
+    </div>
+    <p class="hint center">VideoRecipe AI Explorer PRO MOBILE 1.0 · 개인 분석용 도구<br>YouTube 데이터는 YouTube API 서비스 약관을 따릅니다.</p>
+  </section>
+</main>
+
+<nav class="tabbar">
+  <button data-view="videos" class="active"><span>🔍</span>영상</button>
+  <button data-view="channels"><span>📺</span>채널</button>
+  <button data-view="library"><span>📁</span>보관함</button>
+  <button data-view="favs"><span>⭐</span>관심채널</button>
+  <button data-view="settings"><span>⚙️</span>설정</button>
+</nav>
+
+<!-- 바텀시트 (상세/AI 결과) -->
+<div class="sheet-bg hidden" id="sheetBg"></div>
+<div class="sheet hidden" id="sheet" role="dialog" aria-modal="true">
+  <div class="sheet-head"><b id="sheetTitle"></b><button class="icon-btn" id="sheetClose" aria-label="닫기">✕</button></div>
+  <div class="sheet-body" id="sheetBody"></div>
+</div>
+<div class="toast hidden" id="toast"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
