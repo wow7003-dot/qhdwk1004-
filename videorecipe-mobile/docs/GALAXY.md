@@ -5,11 +5,8 @@
 > 팁: 아래 사이트들은 모바일 화면에서 메뉴가 숨겨질 수 있습니다.
 > **Chrome → 오른쪽 위 ⋮ → "데스크톱 사이트" 체크**하면 PC 화면처럼 보여 따라 하기 쉽습니다.
 
-## 1. 무료 서버 켜기 (GitHub Pages) – 최초 1번
-1. Chrome에서 `https://github.com/wow7003-dot/qhdwk1004-/settings/pages` 열기 → 로그인
-2. **Build and deployment → Source**: `Deploy from a branch`
-3. **Branch**: `claude/sleepy-heisenberg-ges0xb` 선택, 옆 폴더는 `/ (root)` → **Save**
-4. 2~3분 기다린 뒤 페이지를 새로고침 → 위쪽에 "Your site is live at …" 표시되면 성공
+## 1. 무료 서버 켜기 – ✅ 이미 완료됨
+Claude가 `gh-pages` 브랜치로 서버를 켜 두었습니다. 앱 주소: **https://wow7003-dot.github.io/qhdwk1004-/**
 
 ## 2. YouTube API 키 받기 (필수, 무료)
 1. Chrome에서 `https://console.cloud.google.com` → 구글 로그인 → 약관 동의
@@ -24,7 +21,7 @@
 2. 건너뛰어도 앱은 휴대폰 안 무료 분석으로 작동합니다.
 
 ## 4. 앱 설치
-1. Chrome에서 **`https://wow7003-dot.github.io/qhdwk1004-/videorecipe-mobile/`** 열기
+1. Chrome에서 **`https://wow7003-dot.github.io/qhdwk1004-/`** 열기
    (설치 전에 "데스크톱 사이트" 체크는 해제)
 2. **⋮ → 앱 설치** (또는 "홈 화면에 추가") → 설치
    - 삼성 인터넷이라면: 아래 **≡ → 현재 페이지 추가 → 홈 화면**
