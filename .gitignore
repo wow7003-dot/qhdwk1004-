@@ -1,0 +1,4 @@
+node_modules/
+__pycache__/
+videorecipe/projects/*/output/segments/
+videorecipe/projects/*/output/*.mp4
