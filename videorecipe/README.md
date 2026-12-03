@@ -11,6 +11,8 @@
 | 2D 그래픽·GIF | 자동 | `node modules/motion.js <프로젝트>` → `assets/charts/<id>.mp4` |
 | 음성 | Edge TTS (본인 PC) | `python modules/voice.py <프로젝트>` → `assets/voice/<id>.mp3` |
 | 초벌 조립 | FFmpeg | `python modules/render.py <프로젝트>` → `output/draft.mp4`, `subtitles.srt`, `chapters.txt` |
+| 썸네일 3안 | 자동 | `node modules/thumbnail.js <프로젝트>` → `output/meta/thumbnail-A~C.png` |
+| 제목·설명·태그 | 자동 | `meta.json` 수정 후 `python modules/publish.py <프로젝트>` → `output/meta/` |
 | 마무리 편집 | CapCut | draft.mp4를 불러와 컷·효과 다듬기 |
 
 ## 처음 한 번 설치
@@ -29,6 +31,8 @@ python modules/image.py $P      # 1. image_prompts.md 열고 이미지 13장 생
 node modules/motion.js $P       # 2. 차트 21개 렌더링 (이미지 자리표시도 생성)
 python modules/voice.py $P      # 3. 장면별 음성 34개
 python modules/render.py $P     # 4. 초벌 영상 조립
+node modules/thumbnail.js $P    # 5. 썸네일 3안
+python modules/publish.py $P    # 6. 설명란·태그·목차 (render.py 뒤에 실행)
 ```
 
 이미지나 음성이 아직 없어도 `render.py`는 자리표시 화면과 추정 길이로 초벌을 만듭니다. 소재를 채울 때마다 다시 실행하면 됩니다.
