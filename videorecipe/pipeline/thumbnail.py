@@ -65,3 +65,19 @@ def render(project: Project):
         make(project, t).save(out, "JPEG", quality=92)
         print(f"  → {out.name}")
     project.mark("thumb", count=len(items))
+
+
+def chapters(project: Project) -> str:
+    """YouTube chapter list from the section start times recorded by the voice step."""
+    starts = project.state()["steps"].get("voice", {}).get("sections", [])
+    names = []
+    for s in project.shots:
+        if not names or names[-1] != s["section"]:
+            names.append(s["section"])
+    if len(starts) != len(names):
+        return ""
+    fmt = lambda t: f"{int(t) // 60:02d}:{int(t) % 60:02d}"
+    lines = [f"{fmt(t)} {n.split('. ', 1)[-1]}" for t, n in zip(starts, names)]
+    text = "\n".join(lines) + "\n"
+    project.path("out", "chapters.txt").write_text(text, encoding="utf-8")
+    return text

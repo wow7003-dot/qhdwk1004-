@@ -35,7 +35,11 @@ def main():
     if a.step == "stock":
         print("[stock]"); stock.fetch(p); return
     if a.step == "thumb":
-        print("[thumb]"); thumbnail.render(p); return
+        print("[thumb]"); thumbnail.render(p)
+        ch = thumbnail.chapters(p)
+        if ch:
+            print("  → chapters.txt\n" + ch)
+        return
     if a.step == "voice-samples":
         print("[voice-samples]"); voice.samples(p); return
     if a.step in ("graphics", "all"):

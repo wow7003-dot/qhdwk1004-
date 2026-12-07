@@ -1,4 +1,7 @@
 """Pipeline steps: clips (FFmpeg Ken Burns) and compose (FFmpeg). Voice lives in voice.py."""
+import os
+from concurrent.futures import ThreadPoolExecutor
+
 from .common import H, W, Project, font_family_name, probe_duration, run
 
 FPS = 30
@@ -29,31 +32,37 @@ def clips(project: Project, preview: bool):
     w, h = (960, 540) if preview else (W, H)
     preset = "veryfast" if preview else "medium"
     durs = project.durations()
-    for s, dur in zip(project.shots, durs):
-        sid, n = s["id"], max(1, round(dur * FPS))
-        out = project.path("clip", f"{sid}.mp4")
-        ov = project.path("overlay", f"{sid}.png")
-        enc = ["-t", f"{dur}", "-r", str(FPS), "-c:v", "libx264", "-preset", preset,
-               "-pix_fmt", "yuv420p", "-an", out]
-        if not s.get("image_prompt"):
-            # full-frame 2D card: overlay PNG is the whole picture
-            run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-framerate", str(FPS), "-i", ov,
-                 "-vf", f"scale={w}:{h},fade=in:st=0:d=0.4", *enc])
-            continue
-        img = _source_image(project, sid)
-        if img is None:
-            raise SystemExit(f"{sid}: img/ 에 이미지가 없습니다. graphics 단계를 먼저 실행하세요.")
-        z, x, y = _motion(s.get("motion", "zoom_in"), n)
-        bg = (f"[0]scale={w * 2}:{h * 2}:force_original_aspect_ratio=increase,crop={w * 2}:{h * 2},"
-              f"zoompan=z='{z}':x='{x}':y='{y}':d={n}:s={w}x{h}:fps={FPS}[bg]")
-        if ov.exists():
-            fc = (bg + f";[1]scale={w}:{h},format=rgba,fade=in:st=0.5:d=0.6:alpha=1[ov];"
-                  "[bg][ov]overlay=0:0:shortest=1[v]")
-            run(["ffmpeg", "-y", "-v", "error", "-i", img, "-loop", "1", "-framerate", str(FPS), "-i", ov,
-                 "-filter_complex", fc, "-map", "[v]", *enc])
-        else:
-            run(["ffmpeg", "-y", "-v", "error", "-i", img, "-filter_complex", bg, "-map", "[bg]", *enc])
+    # zoompan is single-threaded, so render several shots at once (VR_JOBS to override)
+    jobs = int(os.environ.get("VR_JOBS") or os.cpu_count() or 2)
+    with ThreadPoolExecutor(max_workers=jobs) as ex:
+        list(ex.map(lambda sd: _clip(project, sd[0], sd[1], w, h, preset), zip(project.shots, durs)))
     project.mark("clips", preview=preview, total_sec=round(sum(durs), 2))
+
+
+def _clip(project: Project, s: dict, dur: float, w: int, h: int, preset: str):
+    sid, n = s["id"], max(1, round(dur * FPS))
+    out = project.path("clip", f"{sid}.mp4")
+    ov = project.path("overlay", f"{sid}.png")
+    enc = ["-t", f"{dur}", "-r", str(FPS), "-c:v", "libx264", "-preset", preset,
+           "-pix_fmt", "yuv420p", "-threads", "2", "-an", out]
+    if not s.get("image_prompt"):
+        # full-frame 2D card: overlay PNG is the whole picture
+        run(["ffmpeg", "-y", "-v", "error", "-loop", "1", "-framerate", str(FPS), "-i", ov,
+             "-vf", f"scale={w}:{h},fade=in:st=0:d=0.4", *enc])
+        return
+    img = _source_image(project, sid)
+    if img is None:
+        raise SystemExit(f"{sid}: img/ 에 이미지가 없습니다. graphics 단계를 먼저 실행하세요.")
+    z, x, y = _motion(s.get("motion", "zoom_in"), n)
+    bg = (f"[0]scale={w * 2}:{h * 2}:force_original_aspect_ratio=increase,crop={w * 2}:{h * 2},"
+          f"zoompan=z='{z}':x='{x}':y='{y}':d={n}:s={w}x{h}:fps={FPS}[bg]")
+    if ov.exists():
+        fc = (bg + f";[1]scale={w}:{h},format=rgba,fade=in:st=0.5:d=0.6:alpha=1[ov];"
+              "[bg][ov]overlay=0:0:shortest=1[v]")
+        run(["ffmpeg", "-y", "-v", "error", "-i", img, "-loop", "1", "-framerate", str(FPS), "-i", ov,
+             "-filter_complex", fc, "-map", "[v]", *enc])
+    else:
+        run(["ffmpeg", "-y", "-v", "error", "-i", img, "-filter_complex", bg, "-map", "[bg]", *enc])
 
 
 # ---- compose -----------------------------------------------------------------

@@ -167,8 +167,9 @@ def make_voice(project: Project, preset: str, voice: str | None, rate: str | Non
 
     parts = project.path("voice", "parts"); parts.mkdir(parents=True, exist_ok=True)
     wavs, cues, t = [], [], 0.0
-    sections = [0.0]
+    sections, para_starts = [0.0], []
     for i, (para, kind) in enumerate(items, 1):
+        para_starts.append(round(t, 3))
         mp3, srt, wav = parts / f"p{i:02d}.mp3", parts / f"p{i:02d}.srt", parts / f"p{i:02d}.wav"
         tts_fn(para, mp3, srt, cfg["voice"], cfg["rate"], cfg["pitch"])
         _to_wav(mp3, wav)
@@ -194,7 +195,8 @@ def make_voice(project: Project, preset: str, voice: str | None, rate: str | Non
     write_srt(project.path("voice", "subs.srt"), cues)
     total = probe_duration(out)
     print(f"  → voice.mp3 {total:.1f}초, 자막 {len(cues)}줄")
-    project.mark("voice", preset=preset, script=src.name, seconds=round(total, 1), sections=sections, **cfg)
+    project.mark("voice", preset=preset, script=src.name, seconds=round(total, 1), sections=sections,
+                 paragraphs=para_starts, **cfg)
 
 
 def samples(project: Project, tts_fn=tts):

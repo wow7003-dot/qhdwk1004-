@@ -65,3 +65,21 @@ python run.py projects/bok-rate-hike voice --voice ko-KR-InJoonNeural --preset c
 `stock` 단계는 `PIXABAY_API_KEY`로 컷마다 `stock_query`를 검색해 첫 결과를 `img/sXX.jpg`로 받고, 출처를 `img/credits.json`에 남긴다. 상업 이용 가능, 출처 표기 의무 없음. 실존 인물(정치인 등)이 나온 사진은 쓰지 않는다. 마음에 안 드는 컷은 파일을 지우고 `stock_query`를 바꿔 다시 실행한다.
 
 Gemini API의 이미지 모델은 무료 한도가 0이라(2026년 12월 확인) 유료 결제 없이는 쓸 수 없다.
+
+## 장면을 문단에 맞추기 (`para`)
+
+`shots.json`의 각 장면에 `"para": N`(원고 문단 번호, 1부터)을 적으면, 그 장면은 N번째 문단을 읽기 시작할 때 나옵니다.
+같은 문단에 장면이 여러 개면 그 문단 시간을 `duration_sec` 비율로 나눕니다. 모든 장면에 `para`가 있어야 적용되고,
+없으면 예전처럼 챕터(`---`) 단위로 맞춥니다. 문단 시작 시각은 `voice` 단계가 `project.json`에 기록합니다.
+
+## 2D 그래픽 종류
+
+`card` · `lower_third` · `chips` · `quote` · `chart` · `calc` · `summary` · `subscribe` 외에 15분 영상용으로 추가:
+
+- `table` — `title`, `columns`, `rows`, `note`. 비교표(전체 화면)
+- `bars` — `title`, `unit`, `items: [{label, value, text}]`, `note`. 전년 대비 막대(전체 화면)
+- `flow` — `title`, `question`, `branches: [{label, items: [[상황, 추천]]}]`, `show`. 예/아니오 흐름도. `show: 1`로 왼쪽 가지만 먼저 보여 주고 다음 장면에서 `show: 2`
+
+## 렌더 속도
+
+`clips` 단계는 CPU 코어 수만큼 장면을 동시에 렌더합니다(`VR_JOBS`로 조정). `thumb` 단계는 썸네일과 함께 유튜브 챕터 목록 `out/chapters.txt`도 만듭니다.

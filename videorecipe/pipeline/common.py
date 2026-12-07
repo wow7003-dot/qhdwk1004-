@@ -73,6 +73,9 @@ class Project:
         if not voice.exists():
             return base
         total = probe_duration(voice)
+        paras = self.state()["steps"].get("voice", {}).get("paragraphs", [])
+        if paras and all("para" in s for s in self.shots):
+            return self._para_durations(base, paras, total)
         names = []
         for s in self.shots:
             if not names or names[-1] != s["section"]:
@@ -88,6 +91,29 @@ class Project:
             span = bounds[i + 1] - bounds[i]
             sub = sum(base[k] for k in idx)
             out += [base[k] * span / sub for k in idx]
+        return [round(d, 3) for d in out]
+
+    def _para_durations(self, base, paras, total):
+        """Each shot starts when its paragraph (`para`, 1-based) is spoken; shots sharing a
+        paragraph split the time until the next shot's paragraph by their duration_sec weights."""
+        groups = []  # [(para, [shot indexes])]
+        for k, s in enumerate(self.shots):
+            p = int(s["para"])
+            if groups and groups[-1][0] == p:
+                groups[-1][1].append(k)
+            else:
+                if groups and p < groups[-1][0]:
+                    raise SystemExit(f'{s["id"]}: para {p}가 앞 장면보다 작습니다 (순서대로 적어 주세요).')
+                groups.append((p, [k]))
+        if groups[-1][0] > len(paras):
+            raise SystemExit(f"shots.json의 para가 원고 문단 수({len(paras)})보다 큽니다.")
+        start = lambda p: 0.0 if p == groups[0][0] else paras[p - 1]
+        out = [0.0] * len(self.shots)
+        for g, (p, idx) in enumerate(groups):
+            end = start(groups[g + 1][0]) if g + 1 < len(groups) else total
+            span, sub = end - start(p), sum(base[k] for k in idx)
+            for k in idx:
+                out[k] = base[k] * span / sub
         return [round(d, 3) for d in out]
 
 

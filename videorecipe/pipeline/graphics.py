@@ -146,16 +146,117 @@ def calc(o):
     return img
 
 
+def fit(d, text, size, max_w, floor=28):
+    """Largest font size <= size whose text fits max_w."""
+    while size > floor and text_w(d, text, font(size)) > max_w:
+        size -= 2
+    return font(size)
+
+
 def summary(o):
     img = blank(opaque=True); d = ImageDraw.Draw(img)
     d.text((240, 180), o["title"], font=font(80), fill=GOLD)
     y = 360
+    f = min((fit(d, it, 68, W - 380 - 120) for it in o["items"]), key=lambda x: x.size)
     for i, item in enumerate(o["items"], 1):
         d.ellipse([240, y + 4, 330, y + 94], fill=GOLD)
         n = str(i)
         d.text((285 - text_w(d, n, font(56)) / 2, y + 12), n, font=font(56), fill=NAVY)
-        d.text((380, y + 10), item, font=font(68), fill=WHITE)
+        d.text((380, y + 10 + (68 - f.size) // 2), item, font=f, fill=WHITE)
         y += 170
+    return img
+
+
+def table(o):
+    """Full-frame comparison table: title, header row, body rows. Fonts shrink to fit cells."""
+    img = blank(opaque=True); d = ImageDraw.Draw(img)
+    d.text((140, 90), o["title"], font=font(64), fill=GOLD)
+    cols, rows = o["columns"], o["rows"]
+    x0, x1, y0 = 140, W - 140, 230
+    n = len(cols)
+    first = 0.26 if n > 2 else 0.3  # first column (row label) narrower
+    widths = [(x1 - x0) * first] + [(x1 - x0) * (1 - first) / (n - 1)] * (n - 1)
+    rh = min(150, (H - 300 - y0 - 90) // max(1, len(rows)))
+    body = min((fit(d, c, 48, w - 60) for r in rows for c, w in zip(r, widths)), key=lambda f: f.size)
+    head = min((fit(d, c, 46, w - 60) for c, w in zip(cols, widths) if c), key=lambda f: f.size, default=font(46))
+    # header
+    d.rounded_rectangle([x0, y0, x1, y0 + 90], 16, fill=NAVY_2 + (255,))
+    x = x0
+    for c, w in zip(cols, widths):
+        d.text((x + 30, y0 + 45 - head.size // 2 - 6), c, font=head, fill=GOLD)
+        x += w
+    y = y0 + 90
+    for i, r in enumerate(rows):
+        if i % 2 == 0:
+            d.rectangle([x0, y, x1, y + rh], fill=(28, 43, 76, 255))
+        x = x0
+        for j, (c, w) in enumerate(zip(r, widths)):
+            d.text((x + 30, y + rh // 2 - body.size // 2 - 6), c, font=body, fill=MUTED if j == 0 else WHITE)
+            x += w
+        d.line([(x0, y + rh), (x1, y + rh)], fill=(70, 86, 122, 255), width=2)
+        y += rh
+    if o.get("note"):
+        d.text((x0, y + 30), "※ " + o["note"], font=font(34), fill=MUTED)
+    return img
+
+
+def bars(o):
+    """Full-frame before/after bars, e.g. budget 2026 vs 2027."""
+    img = blank(opaque=True); d = ImageDraw.Draw(img)
+    d.text((140, 90), o["title"], font=font(64), fill=WHITE)
+    d.text((140, 175), "단위: " + o.get("unit", ""), font=font(36), fill=MUTED)
+    items = o["items"]
+    hi = max(it["value"] for it in items) * 1.15
+    base, top_y = H - 330, 300
+    bw, gap = 300, 220
+    x = (W - (len(items) * bw + (len(items) - 1) * gap)) // 2
+    for i, it in enumerate(items):
+        last = i == len(items) - 1
+        h = (base - top_y) * it["value"] / hi
+        d.rounded_rectangle([x, base - h, x + bw, base], 14, fill=GOLD if last else (120, 136, 170))
+        lab = it.get("text", f'{it["value"]:g}')
+        f = font(72 if last else 56)
+        d.text((x + (bw - text_w(d, lab, f)) / 2, base - h - f.size - 24), lab, font=f, fill=GOLD if last else WHITE)
+        d.text((x + (bw - text_w(d, it["label"], font(44))) / 2, base + 24), it["label"], font=font(44), fill=MUTED)
+        x += bw + gap
+    d.line([(300, base), (W - 300, base)], fill=MUTED, width=3)
+    if o.get("note"):
+        d.text(((W - text_w(d, o["note"], font(46))) // 2, base + 100), o["note"], font=font(46), fill=GOLD)
+    return img
+
+
+def flow(o):
+    """Decision flow: a question on top, branches below; `show` reveals the first N branches."""
+    img = blank(opaque=True); d = ImageDraw.Draw(img)
+    d.text((140, 80), o["title"], font=font(60), fill=GOLD)
+    q = o["question"]
+    fq = font(54)
+    qw = text_w(d, q, fq) + 120
+    qx, qy = (W - qw) // 2, 190
+    d.rounded_rectangle([qx, qy, qx + qw, qy + 110], 55, fill=GOLD)
+    d.text((qx + 60, qy + 22), q, font=fq, fill=NAVY)
+    br = o["branches"]
+    show = o.get("show", len(br))
+    colw = (W - 280 - 80 * (len(br) - 1)) // len(br)
+    for k, b in enumerate(br):
+        cx0 = 140 + k * (colw + 80)
+        cx = cx0 + colw // 2
+        dim = k >= show
+        line_c = (60, 76, 112, 255) if dim else (190, 200, 220, 255)
+        d.line([(W // 2, qy + 110), (W // 2, qy + 150), (cx, qy + 150), (cx, qy + 190)], fill=line_c, width=4)
+        fl = font(48)
+        d.text((cx - text_w(d, b["label"], fl) / 2, qy + 200), b["label"], font=fl, fill=(70, 86, 122) if dim else WHITE)
+        y = qy + 280
+        for sit, prod in b["items"]:
+            if dim:
+                d.rounded_rectangle([cx0, y, cx0 + colw, y + 130], 18, outline=(60, 76, 112), width=3)
+            else:
+                d.rounded_rectangle([cx0, y, cx0 + colw, y + 130], 18, fill=PANEL, outline=GOLD, width=3)
+                fs = fit(d, sit, 40, colw - 60)
+                fp = fit(d, "→ " + prod, 46, colw - 60)
+                d.text((cx0 + 30, y + 14), sit, font=fs, fill=MUTED)
+                d.text((cx0 + 30, y + 66), "→ " + prod, font=fp, fill=WHITE)
+            y += 150
     return img
 
 
@@ -183,7 +284,7 @@ def placeholder(shot):
 
 
 RENDERERS = {"card": card, "lower_third": lower_third, "chips": chips, "quote": quote,
-             "calc": calc, "summary": summary}
+             "calc": calc, "summary": summary, "table": table, "bars": bars, "flow": flow}
 
 
 def render(project: Project):
