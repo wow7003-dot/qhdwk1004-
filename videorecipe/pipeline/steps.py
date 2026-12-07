@@ -34,8 +34,10 @@ def clips(project: Project, preview: bool):
     durs = project.durations()
     # zoompan is single-threaded, so render several shots at once (VR_JOBS to override)
     jobs = int(os.environ.get("VR_JOBS") or os.cpu_count() or 2)
+    only = set(filter(None, os.environ.get("VR_ONLY", "").split(",")))  # e.g. VR_ONLY=s04,s10
+    todo = [(s, d) for s, d in zip(project.shots, durs) if not only or s["id"] in only]
     with ThreadPoolExecutor(max_workers=jobs) as ex:
-        list(ex.map(lambda sd: _clip(project, sd[0], sd[1], w, h, preset), zip(project.shots, durs)))
+        list(ex.map(lambda sd: _clip(project, sd[0], sd[1], w, h, preset), todo))
     project.mark("clips", preview=preview, total_sec=round(sum(durs), 2))
 
 

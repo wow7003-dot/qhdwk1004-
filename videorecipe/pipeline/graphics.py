@@ -220,8 +220,8 @@ def bars(o):
         d.text((x + (bw - text_w(d, it["label"], font(44))) / 2, base + 24), it["label"], font=font(44), fill=MUTED)
         x += bw + gap
     d.line([(300, base), (W - 300, base)], fill=MUTED, width=3)
-    if o.get("note"):
-        d.text(((W - text_w(d, o["note"], font(46))) // 2, base + 100), o["note"], font=font(46), fill=GOLD)
+    if o.get("note"):  # beside the title, clear of the subtitle band
+        d.text((W - 140 - text_w(d, o["note"], font(54)), 100), o["note"], font=font(54), fill=GOLD)
     return img
 
 
@@ -246,17 +246,17 @@ def flow(o):
         d.line([(W // 2, qy + 110), (W // 2, qy + 150), (cx, qy + 150), (cx, qy + 190)], fill=line_c, width=4)
         fl = font(48)
         d.text((cx - text_w(d, b["label"], fl) / 2, qy + 200), b["label"], font=fl, fill=(70, 86, 122) if dim else WHITE)
-        y = qy + 280
+        y = qy + 270
         for sit, prod in b["items"]:
             if dim:
-                d.rounded_rectangle([cx0, y, cx0 + colw, y + 130], 18, outline=(60, 76, 112), width=3)
+                d.rounded_rectangle([cx0, y, cx0 + colw, y + 112], 18, outline=(60, 76, 112), width=3)
             else:
-                d.rounded_rectangle([cx0, y, cx0 + colw, y + 130], 18, fill=PANEL, outline=GOLD, width=3)
-                fs = fit(d, sit, 40, colw - 60)
-                fp = fit(d, "→ " + prod, 46, colw - 60)
-                d.text((cx0 + 30, y + 14), sit, font=fs, fill=MUTED)
-                d.text((cx0 + 30, y + 66), "→ " + prod, font=fp, fill=WHITE)
-            y += 150
+                d.rounded_rectangle([cx0, y, cx0 + colw, y + 112], 18, fill=PANEL, outline=GOLD, width=3)
+                fs = fit(d, sit, 36, colw - 60)
+                fp = fit(d, "→ " + prod, 44, colw - 60)
+                d.text((cx0 + 30, y + 8), sit, font=fs, fill=MUTED)
+                d.text((cx0 + 30, y + 54), "→ " + prod, font=fp, fill=WHITE)
+            y += 126
     return img
 
 
