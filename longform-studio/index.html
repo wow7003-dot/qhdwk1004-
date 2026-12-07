@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>롱폼 스튜디오</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 작업 도구. 차분하고 손에 익는 편집실 느낌.
+   IDEA: 필름 스트립 — 장면 카드가 프레임처럼 이어지는 편집 타임라인.
+   PICTURE: 상단의 16:9 미리보기 모니터가 곧 그림.
+   COLOUR and TYPE: 흰 바탕/밤엔 #121212, 녹화 버튼의 빨강 #e5372a 하나만 강조. IBM Plex Sans KR.
+   LAYOUT: 폰 우선 한 줄 흐름. 하단 고정 단계 탭(기획·대본·장면·렌더). */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f3,#121212);--card:light-dark(#fff,#1d1d1d);--ink:light-dark(#151515,#ececec);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e2e0dc,#2e2e2e);--rec:#e5372a;--soft:light-dark(#fdeceb,#3a1a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+header{padding:18px 16px 8px;max-width:760px;margin:auto}
+h1{font-size:26px;line-height:1.1;margin:0}
+header p{margin:4px 0 0;color:var(--mut);font-size:14px}
+main{max-width:760px;margin:auto;padding:0 16px}
+section{display:none}section.on{display:block}
+h2{font-size:20px;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input[type=text],input[type=number],textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea{min-height:120px;resize:vertical}
+button,.btn{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.rec{background:var(--rec);color:#fff;border-color:var(--rec)}
+button:disabled{opacity:.45}
+:focus-visible{outline:3px solid var(--rec);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.hint{color:var(--mut);font-size:13px;margin:6px 0 0}
+.msg{font-size:14px;padding:8px 12px;border-radius:10px;background:var(--soft);margin-top:10px;display:none}
+.msg.on{display:block}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;border-radius:0;background:none;flex-direction:column;gap:0;min-height:64px;font-size:13px;color:var(--mut)}
+nav button b{font-size:17px}
+nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--rec)}
+.scene{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:start}
+.thumb{aspect-ratio:16/9;border-radius:8px;background:var(--line) center/cover;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mut);border:1px dashed var(--mut)}
+.thumb.has{border:0}
+.scene h3{font-size:15px;margin:0 0 4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--mut)}
+.tag.ok{color:var(--ink)}
+.scene p{margin:0;font-size:14px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.scene .row button{min-height:40px;font-size:13px;padding:0 10px}
+.scene textarea{min-height:70px;font-size:14px}
+.mon{position:relative;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+.mon canvas{width:100%;height:100%;display:block}
+.bar{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:var(--rec)}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;max-height:220px;overflow:auto}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--rec);display:inline-block;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.2}}@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+.hide{display:none!important}
+@media(max-width:420px){.scene{grid-template-columns:84px minmax(0,1fr)}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>롱폼 스튜디오</h1>
+  <p>주제 → 대본 → 장면별 이미지·나레이션 → 자막 입힌 영상까지, 폰 하나로.</p>
+</header>
+<main>
+
+<!-- 1. 기획 -->
+<section id="s-plan" class="on">
+  <h2>1. 기획</h2>
+  <div class="card">
+    <label for="topic">영상 주제</label>
+    <input type="text" id="topic" placeholder="예: 조선시대 사람들은 겨울을 어떻게 버텼을까">
+    <div class="grid2">
+      <div><label for="mins">목표 길이(분)</label><input type="number" id="mins" value="10" min="1" max="60"></div>
+      <div><label for="tone">말투</label>
+        <select id="tone"><option>차분한 다큐 나레이션</option><option>친근한 이야기꾼</option><option>긴장감 있는 미스터리</option><option>정보 전달형 강의</option></select></div>
+    </div>
+    <label for="ref">참고 자료 (선택)</label>
+    <textarea id="ref" placeholder="참고할 영상의 스크립트(유튜브 '스크립트 표시'에서 복사), 기사, 메모를 붙여넣으세요. 표현을 베끼지 않고 내용만 참고합니다."></textarea>
+    <div class="row">
+      <button class="main" id="btnWrite">Claude로 대본 쓰기</button>
+      <button id="btnCopyP">외부 AI용 프롬프트 복사</button>
+    </div>
+    <p class="hint" id="aiHint">앱 안에서 Claude가 바로 대본을 씁니다. 앱 밖(ChatGPT·Gemini 등)에서 쓰려면 프롬프트를 복사해 붙여넣고, 결과를 2단계에 붙여넣으세요.</p>
+    <div class="msg" id="planMsg"></div>
+  </div>
+</section>
+
+<!-- 2. 대본 -->
+<section id="s-script">
+  <h2>2. 대본</h2>
+  <div class="card">
+    <label for="script">대본 — [장면 01] 처럼 장면마다 번호를 붙여주세요</label>
+    <textarea id="script" style="min-height:320px" placeholder="[장면 01]&#10;첫 장면 나레이션...&#10;&#10;[장면 02]&#10;두 번째 장면 나레이션..."></textarea>
+    <p class="hint" id="scriptStat">0자 · 예상 0분</p>
+    <div class="row">
+      <button class="main" id="btnSplit">장면으로 나누기</button>
+      <button id="btnPrompts">이미지 프롬프트 만들기</button>
+      <button id="btnMeta">제목·설명·태그</button>
+    </div>
+    <label for="style">공통 화풍 (모든 장면 이미지에 붙음)</label>
+    <input type="text" id="style" value="cinematic digital painting, warm soft light, consistent character design, 16:9, no text">
+    <div class="msg" id="scriptMsg"></div>
+  </div>
+  <div class="card hide" id="metaCard">
+    <label>업로드용 제목·설명·태그</label>
+    <pre id="metaOut"></pre>
+    <div class="row"><button id="btnCopyMeta">복사</button></div>
+  </div>
+</section>
+
+<!-- 3. 장면 -->
+<section id="s-scenes">
+  <h2>3. 장면</h2>
+  <p class="hint">장면마다 이미지(필수)와 나레이션 음성(선택)을 넣으세요. 음성이 없으면 글자 수로 길이를 정하고 자막만 나옵니다. 이미지는 프롬프트를 복사해 무료 이미지 생성기(Bing Image Creator, Gemini, ChatGPT 등)에서 만든 뒤 사진첩에서 고르면 됩니다.</p>
+  <div class="row"><button id="btnBulkImg">이미지 한꺼번에 넣기</button><button id="btnBulkAud">음성 한꺼번에 넣기</button></div>
+  <p class="hint">한꺼번에 넣으면 파일 이름 순서대로 장면 1, 2, 3…에 들어갑니다.</p>
+  <div id="sceneList"></div>
+  <p class="hint" id="noScenes">아직 장면이 없어요. 2단계에서 "장면으로 나누기"를 누르세요.</p>
+</section>
+
+<!-- 4. 렌더 -->
+<section id="s-render">
+  <h2>4. 렌더</h2>
+  <div class="mon"><canvas id="cv" width="1280" height="720"></canvas></div>
+  <div class="bar"><i id="prog"></i></div>
+  <p class="hint" id="renderStat">총 0장면 · 0:00</p>
+  <div class="card">
+    <div class="grid2">
+      <div><label for="res">해상도</label><select id="res"><option value="1280x720">720p (권장)</option><option value="1920x1080">1080p</option><option value="1080x1920">세로 1080x1920 (쇼츠)</option></select></div>
+      <div><label for="fps">프레임</label><select id="fps"><option>30</option><option>24</option></select></div>
+    </div>
+    <div class="grid2">
+      <div><label for="subOn">자막</label><select id="subOn"><option value="1">켜기</option><option value="0">끄기</option></select></div>
+      <div><label for="kb">움직임</label><select id="kb"><option value="1">느린 줌·패닝</option><option value="0">정지 화면</option></select></div>
+    </div>
+    <label for="bgm">배경음악 (선택, 유튜브 오디오 보관함 등 무료 음원)</label>
+    <input type="file" id="bgm" accept="audio/*">
+    <label for="bgmVol">배경음악 볼륨 <span id="bgmVolV">15%</span></label>
+    <input type="range" id="bgmVol" min="0" max="60" value="15" style="width:100%">
+    <div class="row">
+      <button id="btnPreview">미리보기</button>
+      <button class="rec" id="btnRender">영상 만들기</button>
+      <button id="btnStop" class="hide">중지</button>
+    </div>
+    <p class="hint">녹화는 실제 영상 길이만큼 걸립니다(10분 영상 = 약 10분). 그동안 화면을 켜 두고 이 앱을 보고 있어야 해요.</p>
+    <div class="msg" id="renderMsg"></div>
+    <div class="row hide" id="doneRow">
+      <button class="main" id="btnSave">영상 저장</button>
+      <button id="btnSrt">자막(SRT) 저장</button>
+    </div>
+    <video id="outVid" class="hide" controls playsinline style="width:100%;margin-top:10px;border-radius:10px"></video>
+  </div>
+</section>
+
+<input type="file" id="fImg" accept="image/*" class="hide">
+<input type="file" id="fAud" accept="audio/*" class="hide">
+<input type="file" id="fImgs" accept="image/*" multiple class="hide">
+<input type="file" id="fAuds" accept="audio/*" multiple class="hide">
+</main>
+
+<nav>
+  <button data-s="plan" class="on"><b>1</b>기획</button>
+  <button data-s="script"><b>2</b>대본</button>
+  <button data-s="scenes"><b>3</b>장면</button>
+  <button data-s="render"><b>4</b>렌더</button>
+</nav>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CPS=6.5; // 한국어 나레이션 초당 글자 수(공백 제외) 추정치
+let scenes=[]; // {id,text,prompt,img:Blob,aud:Blob,imgEl,audBuf,dur}
+let bgmBlob=null,outBlob=null,outExt='webm',stopFlag=false,sample=null,downloads=null;
+
+/* ---------- 탭 ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.s));
+function go(s){
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.s===s));
+  document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));
+  if(s==='render')drawFrame(0);window.scrollTo(0,0);
+}
+const say=(id,t)=>{const m=$(id);m.textContent=t;m.classList.toggle('on',!!t)};
+const fmt=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+
+/* ---------- 저장(IndexedDB) ---------- */
+let dbp=null;
+function db(){if(!dbp)dbp=new Promise((ok,no)=>{try{const r=indexedDB.open('longform',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});return dbp}
+async function put(k,v){try{const d=await db();d.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}
+async function get(k){try{const d=await db();return await new Promise(ok=>{const r=d.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)})}catch(e){return null}}
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{
+  put('form',{topic:$('topic').value,mins:$('mins').value,tone:$('tone').value,ref:$('ref').value,script:$('script').value,style:$('style').value});
+  put('scenes',scenes.map(s=>({id:s.id,text:s.text,prompt:s.prompt,img:s.img||null,aud:s.aud||null})));
+},400)}
+['topic','mins','tone','ref','script','style'].forEach(i=>$(i).addEventListener('input',()=>{save();if(i==='script')stat()}));
+
+/* ---------- 프롬프트 ---------- */
+function scriptPrompt(){
+  const t=$('topic').value.trim()||'(주제 미정)',m=+$('mins').value||10,ref=$('ref').value.trim();
+  return `너는 유튜브 롱폼 다큐 작가야. 아래 조건으로 한국어 나레이션 대본을 써줘.
+- 주제: ${t}
+- 길이: 약 ${m}분 (한국어 기준 약 ${Math.round(m*60*CPS)}자, 공백 제외)
+- 말투: ${$('tone').value}
+- 구성: 처음 15초 안에 강한 질문이나 반전으로 시청자를 붙잡는 훅 → 본론(작은 이야기 3~5개, 각 이야기 끝에 다음이 궁금해지는 연결) → 핵심 정리와 구독 유도 한 문장
+- 장면마다 [장면 01], [장면 02]처럼 번호를 붙이고, 한 장면은 15~30초 분량(약 100~200자)
+- 장면 아래에는 나레이션 문장만 쓰고, 화면 지시·괄호·이모지는 쓰지 마
+- 확실하지 않은 사실은 단정하지 말고 "~로 전해진다"처럼 써
+${ref?`\n참고 자료(내용만 참고하고 문장을 그대로 베끼지 마):\n"""\n${ref.slice(0,12000)}\n"""`:''}`;
+}
+$('btnCopyP').onclick=()=>copy(scriptPrompt(),'planMsg','프롬프트를 복사했어요. ChatGPT·Gemini·Claude 앱에 붙여넣고, 받은 대본을 2단계에 붙여넣으세요.');
+async function copy(t,mid,okMsg){try{await navigator.clipboard.writeText(t);say(mid,okMsg)}catch(e){say(mid,'복사가 막혔어요. 아래 내용을 길게 눌러 직접 복사하세요.');$(mid).textContent+='\n\n'+t}}
+
+/* ---------- Claude 연동(가능한 곳에서만) ---------- */
+if(window.claude&&claude.use){
+  claude.use('sample').then(s=>{sample=s;if(!s)noAI()});
+  claude.use('downloads').then(d=>downloads=d);
+}else noAI();
+function noAI(){$('btnWrite').classList.add('hide');$('aiHint').textContent='이 화면에서는 앱 안 Claude를 쓸 수 없어요. "외부 AI용 프롬프트 복사"를 눌러 Claude·ChatGPT·Gemini 앱에서 대본을 받은 뒤 2단계에 붙여넣으세요.'}
+async function ask(prompt,out,onText){
+  if(!sample)throw {message:'앱 안 AI를 쓸 수 없어요'};
+  const r=await sample(prompt,{modelTier:'default',onText:onText?({text})=>onText(text):undefined});
+  return r.text;
+}
+$('btnWrite').onclick=async()=>{
+  if(!$('topic').value.trim())return say('planMsg','주제를 먼저 적어주세요.');
+  const b=$('btnWrite');b.disabled=true;say('planMsg','Claude가 대본을 쓰는 중… 2단계에서 실시간으로 볼 수 있어요.');
+  go('script');
+  try{const t=await ask(scriptPrompt(),null,t=>{$('script').value=t;stat()});$('script').value=t;stat();save();say('scriptMsg','대본이 완성됐어요. 읽어보고 고친 뒤 "장면으로 나누기"를 누르세요.')}
+  catch(e){say('scriptMsg','대본 생성 실패: '+(e.message||e.code||e)+' — 외부 AI용 프롬프트를 써보세요.')}
+  b.disabled=false;
+};
+$('btnPrompts').onclick=async()=>{
+  if(!scenes.length)splitScenes();
+  if(!scenes.length)return say('scriptMsg','먼저 대본을 넣어주세요.');
+  const list=scenes.map((s,i)=>`[장면 ${String(i+1).padStart(2,'0')}] ${s.text}`).join('\n');
+  const p=`Write one English image-generation prompt per scene for a YouTube documentary. Keep the same art style and the same character descriptions in every prompt. Common style: "${$('style').value}". Describe subject, setting, time period, composition and lighting in 1-2 sentences. No text in images.
+Answer ONLY with a JSON array of strings, one per scene, in order (${scenes.length} items).
+
+${list}`;
+  if(!sample){return copy(p,'scriptMsg','이미지 프롬프트 요청문을 복사했어요. ChatGPT 등에 붙여넣으세요. 받은 프롬프트는 3단계 각 장면에 붙여넣으면 됩니다.')}
+  say('scriptMsg','이미지 프롬프트를 만드는 중…');
+  try{const arr=await sample.json(p,{modelTier:'default'});
+    if(!Array.isArray(arr))throw {message:'형식 오류'};
+    arr.forEach((t,i)=>{if(scenes[i])scenes[i].prompt=String(t)});renderScenes();save();
+    say('scriptMsg',`${arr.length}개 장면의 이미지 프롬프트를 만들었어요. 3단계에서 복사해 쓰세요.`);
+  }catch(e){say('scriptMsg','실패: '+(e.message||e.code))}
+};
+$('btnMeta').onclick=async()=>{
+  const sc=$('script').value.trim();if(!sc)return say('scriptMsg','먼저 대본을 넣어주세요.');
+  const p=`다음 유튜브 롱폼 대본으로 업로드 정보를 만들어줘.
+1) 클릭하고 싶은 제목 후보 5개 (40자 이내, 과장·낚시 금지)
+2) 설명란 (첫 두 줄에 핵심, 그 아래 장면 흐름 요약과 타임스탬프 자리 "0:00 인트로" 형식)
+3) 태그 15개 (쉼표로 구분)
+4) 대본에서 사실 확인이 필요한 문장 목록
+5) 썸네일 문구 후보 3개 (8자 이내)
+
+대본:
+"""
+${sc.slice(0,15000)}
+"""`;
+  if(!sample)return copy(p,'scriptMsg','요청문을 복사했어요. Gemini 등에 붙여넣으세요.');
+  $('metaCard').classList.remove('hide');$('metaOut').textContent='만드는 중…';
+  try{const t=await ask(p,null,t=>$('metaOut').textContent=t);$('metaOut').textContent=t}catch(e){$('metaOut').textContent='실패: '+(e.message||e.code)}
+};
+$('btnCopyMeta').onclick=()=>copy($('metaOut').textContent,'scriptMsg','복사했어요.');
+
+/* ---------- 대본 → 장면 ---------- */
+function stat(){const n=$('script').value.replace(/\[장면\s*\d+\]/g,'').replace(/\s/g,'').length;$('scriptStat').textContent=`${n.toLocaleString()}자 · 예상 ${fmt(n/CPS)}`}
+function splitScenes(){
+  const raw=$('script').value.trim();if(!raw)return;
+  let parts=raw.split(/\[\s*장면\s*\d+\s*\]|^#+.*장면.*$/m).map(s=>s.trim()).filter(Boolean);
+  if(parts.length<2)parts=raw.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean); // 번호가 없으면 빈 줄 기준
+  const old=scenes;
+  scenes=parts.map((text,i)=>Object.assign({id:Date.now()+i,text,prompt:'',img:null,aud:null},old[i]?{prompt:old[i].prompt,img:old[i].img,aud:old[i].aud,imgEl:old[i].imgEl,audBuf:old[i].audBuf}:{},{text}));
+  renderScenes();save();
+}
+$('btnSplit').onclick=()=>{splitScenes();if(scenes.length){say('scriptMsg',`${scenes.length}개 장면으로 나눴어요.`);go('scenes')}else say('scriptMsg','대본이 비어 있어요.')};
+
+/* ---------- 장면 목록 ---------- */
+const dur=s=>s.audBuf?s.audBuf.duration+0.4:Math.max(3,s.text.replace(/\s/g,'').length/CPS);
+const total=()=>scenes.reduce((a,s)=>a+dur(s),0);
+function renderScenes(){
+  $('noScenes').classList.toggle('hide',scenes.length>0);
+  $('sceneList').innerHTML=scenes.map((s,i)=>`<div class="card scene" data-i="${i}">
+    <div class="thumb ${s.img?'has':''}" data-a="img" role="button" tabindex="0" aria-label="장면 ${i+1} 이미지 선택" style="${s.img?`background-image:url(${s.url||(s.url=URL.createObjectURL(s.img))})`:''}">${s.img?'':'+ 이미지'}</div>
+    <div>
+      <h3>장면 ${i+1} <span class="tag ${s.aud?'ok':''}">${s.aud?'음성 '+fmt(dur(s)):'자막만 '+fmt(dur(s))}</span></h3>
+      <p>${esc(s.text)}</p>
+      <div class="row">
+        <button data-a="img">이미지</button>
+        <button data-a="aud">음성 파일</button>
+        <button data-a="rec" class="mic">녹음</button>
+        <button data-a="tts">읽어보기</button>
+        <button data-a="cp">프롬프트 복사</button>
+        <button data-a="ed">수정</button>
+      </div>
+      <div class="ed hide"><label>나레이션</label><textarea data-f="text">${esc(s.text)}</textarea><label>이미지 프롬프트</label><textarea data-f="prompt">${esc(s.prompt||'')}</textarea>
+        <div class="row"><button data-a="del">장면 삭제</button>${s.aud?'<button data-a="noaud">음성 빼기</button>':''}</div></div>
+    </div></div>`).join('');
+  if(!micOK)document.querySelectorAll('.mic').forEach(b=>b.classList.add('hide'));
+  $('renderStat').textContent=`총 ${scenes.length}장면 · ${fmt(total())}`;
+}
+let cur=-1;
+$('sceneList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const i=+b.closest('.scene').dataset.i,s=scenes[i],a=b.dataset.a;cur=i;
+  if(a==='img')$('fImg').click();
+  if(a==='aud')$('fAud').click();
+  if(a==='rec')record(i,b);
+  if(a==='ed')b.closest('.scene').querySelector('.ed').classList.toggle('hide');
+  if(a==='cp')copy((s.prompt||s.text)+(s.prompt?'':' — '+$('style').value),'scriptMsg','');
+  if(a==='del'){scenes.splice(i,1);renderScenes();save()}
+  if(a==='noaud'){s.aud=null;s.audBuf=null;renderScenes();save()}
+  if(a==='tts')speak(s.text);
+});
+$('sceneList').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.a==='img'){cur=+e.target.closest('.scene').dataset.i;$('fImg').click()}});
+$('sceneList').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;scenes[+e.target.closest('.scene').dataset.i][f]=e.target.value;save();if(f==='text')renderScenes()});
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';speechSynthesis.speak(u)}catch(e){}}
+
+async function setImg(s,f){s.img=f;s.url=URL.createObjectURL(f);s.imgEl=await loadImg(s.url)}
+async function setAud(s,f){s.aud=f;try{s.audBuf=await actx().decodeAudioData(await f.arrayBuffer())}catch(e){s.aud=null;s.audBuf=null;alertMsg('이 음성 파일 형식은 읽을 수 없어요(mp3·wav·m4a 권장).')}}
+const alertMsg=t=>{say('renderMsg',t);say('scriptMsg',t)};
+const loadImg=u=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=u});
+let _ac;const actx=()=>_ac||(_ac=new (window.AudioContext||window.webkitAudioContext)());
+$('fImg').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f&&scenes[cur]){await setImg(scenes[cur],f);renderScenes();save()}};
+$('fAud').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f&&scenes[cur]){await setAud(scenes[cur],f);renderScenes();save()}};
+$('btnBulkImg').onclick=()=>$('fImgs').click();$('btnBulkAud').onclick=()=>$('fAuds').click();
+const byName=fs=>[...fs].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+$('fImgs').onchange=async e=>{const fs=byName(e.target.files);e.target.value='';for(let i=0;i<fs.length&&i<scenes.length;i++)await setImg(scenes[i],fs[i]);renderScenes();save()};
+$('fAuds').onchange=async e=>{const fs=byName(e.target.files);e.target.value='';for(let i=0;i<fs.length&&i<scenes.length;i++)await setAud(scenes[i],fs[i]);renderScenes();save()};
+
+/* ---------- 마이크 녹음(허용되는 곳에서만) ---------- */
+let micOK=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder),recNow=null;
+async function record(i,b){
+  if(recNow){recNow.stop();return}
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+    const mr=new MediaRecorder(st),ch=[];recNow=mr;b.innerHTML='<span class="dot"></span> 정지';b.classList.add('rec');
+    mr.ondataavailable=e=>ch.push(e.data);
+    mr.onstop=async()=>{st.getTracks().forEach(t=>t.stop());recNow=null;await setAud(scenes[i],new Blob(ch,{type:mr.mimeType}));renderScenes();save()};
+    mr.start();
+  }catch(e){micOK=false;renderScenes();alertMsg('이 화면에서는 마이크를 쓸 수 없어요. 폰 녹음 앱으로 녹음한 뒤 "음성 파일"로 넣어주세요.')}
+}
+
+/* ---------- 그리기 ---------- */
+const cv=$('cv'),cx=cv.getContext('2d');
+function sentences(t){return t.replace(/\s+/g,' ').match(/[^.!?。…]+[.!?。…]*\s*/g)?.map(x=>x.trim()).filter(Boolean)||[t]}
+function timeline(){let t=0;return scenes.map(s=>{const d=dur(s),ss=sentences(s.text),L=ss.reduce((a,x)=>a+x.length,0)||1;let u=t;const subs=ss.map(x=>{const dd=(d-0.4>0?d-0.4:d)*x.length/L;const o={t0:u,t1:u+dd,text:x};u+=dd;return o});const o={s,t0:t,t1:t+d,subs};t+=d;return o})}
+function wrap(text,maxW){const out=[];let line='';for(const ch of text){const tryL=line+ch;if(cx.measureText(tryL).width>maxW&&line){const sp=line.lastIndexOf(' ');if(sp>line.length*0.5){out.push(line.slice(0,sp));line=line.slice(sp+1)+ch}else{out.push(line);line=ch}}else line=tryL}if(line)out.push(line);return out}
+function drawImg(im,p,idx,alpha){
+  const W=cv.width,H=cv.height;if(!im){cx.fillStyle='#111';cx.fillRect(0,0,W,H);return}
+  const kb=$('kb').value==='1',z=kb?1.06+0.08*p:1,dir=idx%4;
+  const sc=Math.max(W/im.width,H/im.height)*z,w=im.width*sc,h=im.height*sc;
+  const dx=kb?[1,-1,0,0][dir]*(w-W)*0.4*(p-0.5):0,dy=kb?[0,0,1,-1][dir]*(h-H)*0.4*(p-0.5):0;
+  cx.globalAlpha=alpha;cx.drawImage(im,(W-w)/2+dx,(H-h)/2+dy,w,h);cx.globalAlpha=1;
+}
+let TL=[];
+function drawFrame(t){
+  const W=cv.width,H=cv.height;cx.fillStyle='#000';cx.fillRect(0,0,W,H);
+  if(!TL.length)TL=timeline();
+  if(!TL.length){cx.fillStyle='#777';cx.font=`${H/18}px "IBM Plex Sans KR",sans-serif`;cx.textAlign='center';cx.fillText('장면을 추가하면 여기에 미리보기가 나와요',W/2,H/2);return}
+  let k=TL.findIndex(x=>t<x.t1);if(k<0)k=TL.length-1;const c=TL[k],p=(t-c.t0)/(c.t1-c.t0||1);
+  drawImg(c.s.imgEl,Math.min(1,p),k,1);
+  const X=0.6,nx=TL[k+1];if(nx&&c.t1-t<X){drawImg(nx.s.imgEl,0,k+1,1-(c.t1-t)/X)} // 크로스페이드
+  if($('subOn').value==='1'){const sub=c.subs.find(x=>t>=x.t0&&t<x.t1);if(sub){
+    const fs=Math.round(Math.min(W,H)/17);cx.font=`700 ${fs}px "IBM Plex Sans KR",sans-serif`;cx.textAlign='center';
+    const lines=wrap(sub.text,W*0.86).slice(-3),lh=fs*1.35,y0=H-H*0.07-lh*(lines.length-1);
+    lines.forEach((l,j)=>{const y=y0+j*lh;cx.lineJoin='round';cx.lineWidth=fs*0.18;cx.strokeStyle='rgba(0,0,0,.85)';cx.strokeText(l,W/2,y);cx.fillStyle='#fff';cx.fillText(l,W/2,y)});
+  }}
+}
+['subOn','kb'].forEach(i=>$(i).onchange=()=>drawFrame(0));
+$('bgmVol').oninput=()=>$('bgmVolV').textContent=$('bgmVol').value+'%';
+$('bgm').onchange=e=>{bgmBlob=e.target.files[0]||null};
+
+/* ---------- 재생/녹화 ---------- */
+async function play(recording){
+  if(!scenes.length)return say('renderMsg','장면이 없어요.');
+  const miss=scenes.filter(s=>!s.imgEl).length;if(miss&&recording)say('renderMsg',`이미지 없는 장면 ${miss}개는 검은 화면으로 나와요.`);else say('renderMsg','');
+  const [w,h]=$('res').value.split('x').map(Number);cv.width=w;cv.height=h;TL=timeline();
+  const T=TL[TL.length-1].t1,ac=actx();await ac.resume();
+  const dest=ac.createMediaStreamDestination(),out=recording?dest:ac.destination;
+  const t0=ac.currentTime+0.3,srcs=[];
+  if(recording){const o=ac.createOscillator(),g=ac.createGain();g.gain.value=0;o.connect(g).connect(dest);o.start();srcs.push(o)} // 무음 구간에도 오디오 트랙이 끊기지 않게
+  TL.forEach(x=>{if(x.s.audBuf){const n=ac.createBufferSource();n.buffer=x.s.audBuf;n.connect(out);n.start(t0+x.t0);srcs.push(n)}});
+  if(bgmBlob){try{const b=await ac.decodeAudioData(await bgmBlob.arrayBuffer()),n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;n.loop=true;g.gain.setValueAtTime(+$('bgmVol').value/100,t0);g.gain.setValueAtTime(+$('bgmVol').value/100,t0+T-2);g.gain.linearRampToValueAtTime(0,t0+T);n.connect(g).connect(out);n.start(t0);n.stop(t0+T);srcs.push(n)}catch(e){say('renderMsg','배경음악 파일을 읽을 수 없어요.')}}
+  let mr=null,ch=[];
+  if(recording){
+    const fps=+$('fps').value,vs=cv.captureStream(fps),st=new MediaStream([...vs.getVideoTracks(),...dest.stream.getAudioTracks()]);
+    const types=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4']; // webm 우선(안드로이드 크롬), 아이폰 사파리는 mp4
+    const mt=types.find(x=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x))||'';outExt=mt.includes('mp4')?'mp4':'webm';
+    mr=new MediaRecorder(st,{mimeType:mt||undefined,videoBitsPerSecond:w>=1920||h>=1920?8e6:5e6});
+    mr.ondataavailable=e=>e.data.size&&ch.push(e.data);mr.start(1000);
+  }
+  let wl=null;try{wl=await navigator.wakeLock.request('screen')}catch(e){}
+  stopFlag=false;$('btnStop').classList.remove('hide');$('btnRender').disabled=$('btnPreview').disabled=true;$('doneRow').classList.add('hide');
+  await new Promise(done=>{
+    const tick=()=>{const t=ac.currentTime-t0;if(stopFlag||t>=T){done();return}
+      drawFrame(Math.max(0,t));$('prog').style.width=(Math.max(0,t)/T*100)+'%';
+      $('renderStat').textContent=(recording?'녹화 중 ':'미리보기 ')+fmt(Math.max(0,t))+' / '+fmt(T);
+      requestAnimationFrame(tick)};
+    tick();
+  });
+  srcs.forEach(n=>{try{n.stop()}catch(e){}});
+  if(wl)wl.release().catch(()=>{});
+  $('btnStop').classList.add('hide');$('btnRender').disabled=$('btnPreview').disabled=false;
+  if(mr){await new Promise(r=>{mr.onstop=r;mr.stop()});outBlob=new Blob(ch,{type:mr.mimeType||'video/webm'});
+    const v=$('outVid');v.src=URL.createObjectURL(outBlob);v.classList.remove('hide');$('doneRow').classList.remove('hide');
+    say('renderMsg',`완성! ${(outBlob.size/1048576).toFixed(1)}MB ${outExt.toUpperCase()} — "영상 저장"을 누르세요.${outExt==='webm'?' (webm은 유튜브에 그대로 올릴 수 있어요)':''}`);
+  }
+  $('renderStat').textContent=`총 ${scenes.length}장면 · ${fmt(T)}`;
+}
+$('btnPreview').onclick=()=>play(false);
+$('btnRender').onclick=()=>play(true);
+$('btnStop').onclick=()=>stopFlag=true;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!$('btnStop').classList.contains('hide'))say('renderMsg','화면을 벗어나면 녹화가 멈추거나 끊길 수 있어요. 앱을 계속 띄워두세요.')});
+
+/* ---------- 저장 ---------- */
+const name=()=>($('topic').value.trim()||'longform').replace(/[\\/:*?"<>|]/g,'').slice(0,40);
+async function saveFile(blob,fn){
+  if(downloads){try{await downloads.save({filename:fn,data:blob});return}catch(e){if(e&&e.code==='declined')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();
+  say('renderMsg','저장이 안 되면 위 영상을 길게 눌러 "동영상 저장"을 고르세요.');
+}
+$('btnSave').onclick=()=>outBlob&&saveFile(outBlob,name()+'.'+outExt);
+function srt(){const tc=s=>{const ms=Math.round(s*1000),h=Math.floor(ms/36e5),m=Math.floor(ms/6e4)%60,se=Math.floor(ms/1e3)%60;return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(se).padStart(2,'0')},${String(ms%1000).padStart(3,'0')}`};let n=0;return timeline().flatMap(x=>x.subs).map(s=>`${++n}\n${tc(s.t0)} --> ${tc(s.t1)}\n${s.text}\n`).join('\n')}
+$('btnSrt').onclick=()=>saveFile(new Blob([srt()],{type:'text/plain'}),name()+'.srt');
+
+/* ---------- 불러오기 ---------- */
+(async()=>{
+  const f=await get('form');if(f)Object.entries(f).forEach(([k,v])=>{if($(k)&&v!=null)$(k).value=v});
+  const ss=await get('scenes');
+  if(ss&&ss.length){scenes=ss;for(const s of scenes){if(s.img)try{s.url=URL.createObjectURL(s.img);s.imgEl=await loadImg(s.url)}catch(e){}if(s.aud)try{s.audBuf=await actx().decodeAudioData(await s.aud.arrayBuffer())}catch(e){}}}
+  stat();renderScenes();
+})();
+}
+</script>
+</body>
+</html>
