@@ -1,0 +1,9 @@
+{
+ "name": "릴스 스튜디오",
+ "short_name": "릴스스튜디오",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ff3b30",
+ "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
+}

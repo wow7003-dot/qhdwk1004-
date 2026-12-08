@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>릴스 스튜디오</title>
+<meta name="claude:search" content="휴대폰에서 쓰는 숏폼(인스타 릴스·유튜브 쇼츠·페이스북 릴스) 제작 도우미. 유튜브·인스타·페이스북 검색 링크로 자료를 모으고, Gemini는 리서치, ChatGPT는 훅과 대본 초안, Claude는 최종 대본·캡션·검수를 맡도록 단계별 프롬프트를 복사해 붙여넣는다. 프롬프터와 업로드 체크리스트가 있는 세로형 앱 화면.">
+<meta name="theme-color" content="#ff3b30">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 촬영장 콜시트처럼 짧고 실무적인 말투, 한 번에 한 단계.
+   IDEA: 필름 스트립 — 각 프레임이 한 단계(기획→Gemini→ChatGPT→Claude→촬영→업로드), 채워지면 진행.
+   PICTURE: 상단의 필름 스트립 진행 표시 + 지금 단계의 작업 카드 자체.
+   COLOUR and TYPE: 흰 바탕/검정 잉크, 녹화 빨강 강조, 역할별 색(파랑·초록·주황). Black Han Sans 제목 + Noto Sans KR.
+   LAYOUT: 폰 한 열, 아래 고정 탭바; 넓은 화면에선 760px 중앙 열. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--card:light-dark(#f4f4f2,#1c1d21);--ink:light-dark(#111214,#f2f2f0);--mute:light-dark(#5d6066,#a3a6ad);--line:light-dark(#e2e2de,#2c2e33);--rec:#ff3b30;--gem:light-dark(#2f6bff,#6e98ff);--gpt:light-dark(#0e8f6f,#3fcf9f);--cla:light-dark(#c4622d,#f0946a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(26px,6vw,34px)}h2{font-size:24px;margin-bottom:6px}
+.wrap{max-width:760px;margin:0 auto;padding:16px max(4vw,16px)}
+header .top{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--rec);margin-right:8px;vertical-align:2px;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.3}}@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+select,input,textarea,button{font:inherit;font-size:16px;color:inherit}
+select,input,textarea{width:100%;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px}
+textarea{min-height:130px;resize:vertical;line-height:1.5}
+:focus-visible{outline:3px solid var(--rec);outline-offset:2px}
+.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;background:#111214;border-radius:10px;padding:14px 6px;margin:14px 0 4px;position:relative}
+.strip::before,.strip::after{content:"";position:absolute;left:6px;right:6px;height:5px;background:repeating-linear-gradient(90deg,#fff6 0 6px,transparent 6px 14px)}
+.strip::before{top:4px}.strip::after{bottom:4px}
+.fr{border:0;border-radius:6px;background:#2a2c31;color:#cfd1d6;min-height:58px;padding:6px 2px;font-size:12px;line-height:1.2;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.fr b{font-size:15px}.fr.done{background:#3a3d44;color:#fff}.fr.done b::after{content:" ✓"}
+.fr.on{background:var(--rec);color:#fff}
+.fr[data-r=gem].done{box-shadow:inset 0 -4px var(--gem)}.fr[data-r=gpt].done{box-shadow:inset 0 -4px var(--gpt)}.fr[data-r=cla].done{box-shadow:inset 0 -4px var(--cla)}
+.card{background:var(--card);border-radius:16px;padding:18px;margin:14px 0}
+.role{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:14px;padding:4px 10px;border-radius:99px;color:#fff;margin-bottom:10px}
+.gem{background:var(--gem)}.gpt{background:var(--gpt)}.cla{background:var(--cla)}.rec{background:var(--rec)}
+.mute{color:var(--mute);font-size:14px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 5px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:420px){.row{grid-template-columns:minmax(0,1fr)}}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.b{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:9px 14px;font-weight:600;cursor:pointer;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.b.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.b.red{background:var(--rec);border-color:var(--rec);color:#fff}
+.b.sm{min-height:36px;padding:6px 10px;font-size:14px}
+.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.links a{min-height:52px;flex-direction:column;gap:0;font-size:14px}.links small{color:var(--mute);font-weight:400;font-size:12px}
+pre.p{white-space:pre-wrap;background:var(--bg);border:1.5px dashed var(--line);border-radius:12px;padding:12px;font:13.5px/1.55 "Noto Sans KR",sans-serif;max-height:220px;overflow:auto;margin:10px 0 0}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--rec)}
+.chk:last-child{border:0}
+.stat{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px}.stat div{font-size:13px;color:var(--mute)}.stat b{display:block;font-size:26px;color:var(--ink);font-family:"Black Han Sans",sans-serif;font-weight:400}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:4px 4px max(6px,env(safe-area-inset-bottom));z-index:5}
+nav.tabs button{border:0;background:none;min-height:54px;font-size:12px;color:var(--mute);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav.tabs button b{font-size:17px}nav.tabs button.on{color:var(--rec);font-weight:800}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1}
+#pr{position:fixed;inset:0;background:#000;color:#fff;z-index:30;display:none;flex-direction:column}
+#pr.show{display:flex}
+#prText{flex:1;overflow:hidden;padding:40vh 7vw 80vh;font-size:var(--fs,34px);line-height:1.5;font-weight:600;white-space:pre-wrap}
+#prText.mir{transform:scaleX(-1)}
+#prBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px max(10px,env(safe-area-inset-bottom));background:#111}
+#prBar .b{background:#222;color:#fff;border-color:#333}#prBar input{width:110px;padding:0;border:0;accent-color:var(--rec)}
+#prBar span{font-size:13px;color:#aaa}
+#prGuide{position:absolute;left:0;right:0;top:38vh;height:3px;background:#ff3b3088;pointer-events:none}
+#cd{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font:120px "Black Han Sans",sans-serif;color:var(--rec)}
+.sec{display:none}.sec.on{display:block}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="top">
+    <h1><span class="dot"></span>릴스 스튜디오</h1>
+    <button class="b sm" id="newP" type="button">＋ 새 릴스</button>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <select id="pSel" aria-label="프로젝트 선택"></select>
+    <div class="btns" style="margin:0"><button class="b sm" id="renP" type="button">이름</button><button class="b sm" id="delP" type="button">삭제</button><button class="b sm" id="expP" type="button">백업 복사</button></div>
+  </div>
+  <div class="strip" id="strip"></div>
+  <p class="mute" style="margin:4px 0 0">필름 칸 = 단계. 채워질수록 완성에 가까워져요. 입력한 내용은 이 폰에 자동 저장돼요.</p>
+</header>
+
+<main class="wrap">
+<section class="sec" data-s="0">
+  <div class="card">
+    <span class="role rec">1 기획</span>
+    <h2>무엇을 찍을까요?</h2>
+    <p class="mute">여기 적은 내용이 세 AI 프롬프트에 자동으로 들어갑니다.</p>
+    <label for="f_topic">주제 (한 문장)</label><input id="f_topic" data-f="topic" placeholder="예: 자취생 5분 아침밥">
+    <div class="row">
+      <div><label for="f_niche">분야</label><input id="f_niche" data-f="niche" placeholder="예: 요리 / 살림"></div>
+      <div><label for="f_target">누가 볼까요</label><input id="f_target" data-f="target" placeholder="예: 20대 1인 가구"></div>
+    </div>
+    <label for="f_goal">이 릴스의 목표</label>
+    <select id="f_goal" data-f="goal"><option>저장·공유 늘리기(정보형)</option><option>팔로워 늘리기</option><option>상품·가게 홍보</option><option>재미·공감</option><option>프로필 링크로 유입</option></select>
+    <div class="row">
+      <div><label for="f_len">길이</label><select id="f_len" data-f="len"><option value="15">15초</option><option value="30" selected>30초</option><option value="45">45초</option><option value="60">60초</option><option value="90">90초</option></select></div>
+      <div><label for="f_tone">말투</label><select id="f_tone" data-f="tone"><option>친근한 반말</option><option>차분한 존댓말</option><option>빠르고 에너지 넘치게</option><option>유머러스하게</option><option>전문가처럼 신뢰감 있게</option></select></div>
+    </div>
+    <label for="f_style">촬영 방식</label>
+    <select id="f_style" data-f="style"><option>얼굴 나오는 토킹(핸드폰 셀카)</option><option>얼굴 없이 손·화면만(페이스리스)</option><option>사진·영상 모음 + 자막 + 음성</option><option>브이로그형</option></select>
+    <div class="btns"><button class="b pri" data-go="1" type="button">다음: 자료수집 →</button></div>
+  </div>
+</section>
+
+<section class="sec" data-s="1">
+  <div class="card">
+    <span class="role gem">2 Gemini · 자료수집 담당</span>
+    <h2>잘된 영상부터 모으기</h2>
+    <p class="mute">Gemini는 유튜브 영상을 직접 보고 들으며 분석할 수 있어서 리서치 역할을 맡아요.</p>
+    <label for="kw">검색어</label><input id="kw" data-f="kw" placeholder="비우면 주제로 검색">
+    <div class="links" id="links"></div>
+    <label for="f_refs">마음에 든 영상 링크 붙여넣기 (한 줄에 하나)</label>
+    <textarea id="f_refs" data-f="refs" placeholder="https://youtube.com/shorts/...&#10;https://www.instagram.com/reel/..."></textarea>
+  </div>
+  <div class="card">
+    <span class="role gem">Gemini에게 보낼 프롬프트</span>
+    <pre class="p" id="pGem"></pre>
+    <div class="btns"><button class="b pri" data-copy="gem" type="button">① 복사</button><a class="b" href="https://gemini.google.com/app" target="_blank" rel="noopener">② Gemini 열기 ↗</a></div>
+    <label for="f_gem">③ Gemini 답변 붙여넣기</label>
+    <textarea id="f_gem" data-f="gem" placeholder="Gemini가 준 리서치 결과를 통째로 붙여넣으세요"></textarea>
+    <div class="btns"><button class="b pri" data-go="2" type="button">다음: ChatGPT →</button></div>
+  </div>
+</section>
+
+<section class="sec" data-s="2">
+  <div class="card">
+    <span class="role gpt">3 ChatGPT · 아이디어·대본 초안 담당</span>
+    <h2>훅 10개, 대본 3안, 커버 이미지</h2>
+    <p class="mute">ChatGPT는 아이디어를 많이 뽑고 커버 이미지까지 만들 수 있어 초안 역할을 맡아요.</p>
+    <pre class="p" id="pGpt"></pre>
+    <div class="btns"><button class="b pri" data-copy="gpt" type="button">① 복사</button><a class="b" href="https://chatgpt.com/" target="_blank" rel="noopener">② ChatGPT 열기 ↗</a></div>
+    <label for="f_gpt">③ ChatGPT 답변 붙여넣기</label>
+    <textarea id="f_gpt" data-f="gpt" placeholder="훅 목록과 대본 3안을 붙여넣으세요"></textarea>
+    <div class="btns"><button class="b pri" data-go="3" type="button">다음: Claude →</button></div>
+  </div>
+</section>
+
+<section class="sec" data-s="3">
+  <div class="card">
+    <span class="role cla">4 Claude · 최종 편집장·검수 담당</span>
+    <h2>최종 대본, 콘티, 캡션, 검수</h2>
+    <p class="mute">Claude는 긴 글을 꼼꼼히 다듬고 사실·저작권을 점검하는 마무리 역할을 맡아요.</p>
+    <pre class="p" id="pCla"></pre>
+    <div class="btns"><button class="b pri" data-copy="cla" type="button">① 복사</button><a class="b" href="https://claude.ai/new" target="_blank" rel="noopener">② Claude 열기 ↗</a></div>
+    <label for="f_cla">③ Claude 답변 붙여넣기</label>
+    <textarea id="f_cla" data-f="cla" placeholder="최종 대본·스토리보드·캡션을 붙여넣으세요"></textarea>
+    <div class="btns"><button class="b" id="pull" type="button">대본만 뽑아 프롬프터로</button><button class="b pri" data-go="4" type="button">다음: 촬영 →</button></div>
+  </div>
+</section>
+
+<section class="sec" data-s="4">
+  <div class="card">
+    <span class="role rec">5 촬영</span>
+    <h2>프롬프터 보면서 찍기</h2>
+    <label for="f_script">읽을 대본</label>
+    <textarea id="f_script" data-f="script" style="min-height:200px" placeholder="Claude 최종 대본을 붙여넣거나 이전 단계에서 가져오세요"></textarea>
+    <div class="stat"><div><b id="sSec">0초</b>예상 길이</div><div><b id="sChar">0</b>글자</div><div><b id="sGoal">30초</b>목표</div></div>
+    <p class="mute" id="sMsg"></p>
+    <div class="btns"><button class="b red" id="prOpen" type="button">▶ 프롬프터 시작</button></div>
+    <p class="mute">팁: 폰 전면 카메라 바로 아래에 글이 오도록 화면을 세우고, 다른 폰이나 태블릿을 프롬프터로 쓰면 더 편해요.</p>
+  </div>
+  <div class="card"><h2>촬영 체크</h2><div id="shootList"></div></div>
+</section>
+
+<section class="sec" data-s="5">
+  <div class="card">
+    <span class="role rec">6 편집·업로드</span>
+    <h2>올리기 전 마지막 점검</h2>
+    <p class="mute">인스타그램 공식 권장사항과 2026년 크리에이터 데이터를 기준으로 정리했어요.</p>
+    <div id="upList"></div>
+  </div>
+  <div class="card">
+    <h2>캡션</h2>
+    <label for="f_cap">캡션 + 해시태그 (최대 5개)</label>
+    <textarea id="f_cap" data-f="cap" placeholder="Claude가 준 캡션을 다듬어 넣으세요"></textarea>
+    <p class="mute" id="capMsg"></p>
+    <div class="btns"><button class="b pri" id="capCopy" type="button">캡션 복사</button><a class="b" href="https://www.instagram.com/" target="_blank" rel="noopener">인스타그램 ↗</a><a class="b" href="https://www.youtube.com/" target="_blank" rel="noopener">유튜브 ↗</a><a class="b" href="https://www.facebook.com/" target="_blank" rel="noopener">페이스북 ↗</a></div>
+  </div>
+</section>
+</main>
+
+<nav class="tabs" id="tabs"></nav>
+<div class="toast" id="toast"></div>
+
+<div id="pr" role="dialog" aria-label="프롬프터">
+  <div id="prGuide"></div>
+  <div id="prText"></div>
+  <div id="cd"></div>
+  <div id="prBar">
+    <button class="b sm" id="prPlay" type="button">일시정지</button>
+    <span>속도</span><input type="range" id="prSpd" min="10" max="120" value="40" aria-label="속도">
+    <span>글자</span><input type="range" id="prFs" min="22" max="64" value="34" aria-label="글자 크기">
+    <button class="b sm" id="prMir" type="button">좌우반전</button>
+    <button class="b sm" id="prTop" type="button">처음</button>
+    <button class="b sm" id="prX" type="button">닫기</button>
+  </div>
+</div>
+
+<script>
+{
+const STEPS=[['기획','1','rec'],['자료','2','gem'],['초안','3','gpt'],['편집','4','cla'],['촬영','5','rec'],['업로드','6','rec']];
+const SHOOT=['카메라 렌즈 닦기, 9:16 세로, 4K 또는 1080p','창문을 마주 보고(자연광) 얼굴에 그림자 없게','이어폰 마이크나 핀마이크로 소리 깨끗하게, 조용한 곳','첫 3초: 말하기 전에 이미 동작 중이거나 결과부터 보여주기','한 문장씩 끊어 찍기 — 틀리면 그 문장만 다시','B롤(손, 물건, 화면 녹화) 5~10개 추가로 찍어두기','화면 위·아래 가장자리는 버튼에 가려지니 중요한 건 가운데'];
+const UP=['첫 1~3초에 핵심이 글자와 말로 동시에 나온다 (인스타 공식: 3초 안에 붙잡기)','자막을 넣었다 — 절반 가까이 소리 끄고 봅니다','길이 3분 이하 — 넘으면 팔로워 아닌 사람에게 추천 안 됨','다른 앱 워터마크(틱톡·캡컷 로고) 없음, 고화질로 내보냄','해시태그 5개 이하 — 6개 이상이면 게시가 안 됨','캡션 첫 125자 안에 핵심 (그 뒤는 “더 보기”로 접힘)','CTA 하나만: 저장해두세요 / 친구에게 보내세요 / 댓글로 ○○','음악은 인스타·유튜브 앱 안의 음원 사용 (저작권)','커버 이미지에 큰 글씨 제목, 가운데 정렬','새 아이디어는 “체험판 릴스(Trial Reels)”로 비팔로워에게 먼저 테스트','게시 후 1~2일 댓글에 답하기, 48시간·7일 뒤 조회수 기록'];
+const K='reelsStudio.v1';
+let st;try{st=JSON.parse(localStorage.getItem(K))}catch(e){}
+const blank=n=>({id:'p'+Date.now().toString(36),name:n,len:'30',tab:0,checks:{}});
+if(!st||!st.projects||!st.projects.length){st={projects:[Object.assign(blank('첫 릴스'),{topic:'자취생 5분 아침밥',niche:'요리',target:'20대 1인 가구'})],cur:null};st.cur=st.projects[0].id}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const P=()=>st.projects.find(p=>p.id===st.cur)||st.projects[0];
+const save=()=>{P().updated=Date.now();try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1800)};
+const v=(k,d='(미정)')=>(P()[k]||'').trim()||d;
+
+function prompts(){
+ const p=P(),refs=v('refs','(아직 없음 — 직접 찾아서 골라줘)');
+ const base=`주제: ${v('topic')}\n분야: ${v('niche')} / 타깃: ${v('target')} / 목표: ${v('goal','저장·공유 늘리기')}\n길이: ${p.len||30}초 / 말투: ${v('tone','친근한 반말')} / 촬영: ${v('style','얼굴 나오는 토킹')}`;
+ return {
+ gem:`너는 숏폼(인스타 릴스·유튜브 쇼츠·페이스북 릴스) 트렌드 리서처야. 한국어로 답해줘.\n\n${base}\n\n1) 유튜브에서 이 주제로 최근 6개월 안에 조회수가 높은 쇼츠 10개를 찾아 표로 정리해줘: 제목 | 채널 | 조회수 | 길이 | 링크\n2) 아래 참고 영상을 직접 보고 들은 뒤 각각 분석해줘: 첫 3초 훅(대사+화면 글자), 전체 길이, 컷 전환 속도, 구성(훅→본문→마무리), 자막 스타일, 음악·효과음, 댓글 반응이 큰 지점\n참고 영상:\n${refs}\n3) 공통 성공 패턴 5가지와, 아직 아무도 안 다룬 빈틈 각도 3가지\n4) 인스타·페이스북용 해시태그 후보 15개 (대형/중형/니치로 구분)\n\n확인한 사실과 추측을 구분하고, 확인 못 한 숫자는 '확인필요'라고 적어줘.`,
+ gpt:`너는 조회수 높은 한국어 릴스 전문 작가야. 아래 리서치를 토대로 써줘.\n\n${base}\n\n[리서치 결과]\n${v('gem','(리서치 없음 — 이 분야 일반 트렌드로 작성)')}\n\n요청:\n1) 첫 3초 훅 10개. 유형을 섞어줘: 결과 먼저 보여주기 / 흔한 실수 지적 / 숫자 약속(“3가지”) / 질문 / 반전. 각각 [화면 글자 15자 이내] + [첫 대사]\n2) 가장 강한 훅 3개로 대본 3안. 형식: [0~3초 훅] [본문 3~5포인트, 한 줄씩] [마지막 CTA: 저장·공유·댓글 중 하나]. 말하는 속도는 1초에 약 5~6음절로 길이를 맞춰줘.\n3) 9:16 커버 이미지 생성 프롬프트 2개 (위쪽에 큰 제목 글씨가 들어갈 여백 포함)`,
+ cla:`너는 꼼꼼한 숏폼 편집장이야. 아래 초안 중 가장 강한 안 하나를 골라(이유 2줄) 바로 촬영할 수 있는 최종본을 만들어줘.\n\n${base}\n\n[리서치]\n${v('gem','(없음)')}\n\n[대본 초안]\n${v('gpt','(없음 — 주제로 직접 작성)')}\n\n출력 형식:\n1) 대본: — 실제로 소리 내 읽을 대사만, 한 줄에 한 문장 (프롬프터용, 다른 설명 없이)\n2) 스토리보드 표: 시간 | 화면(샷) | 대사 | 화면 글자 | B롤·효과\n3) 핸드폰 한 대로 찍는 샷리스트 (같은 장소·세팅끼리 묶기)\n4) 캡션: 첫 줄 125자 안에 핵심, 본문 3~4줄, CTA 하나\n5) 해시태그 정확히 5개 (넓은 것 1, 니치 3, 시리즈·브랜드 1)\n6) 검수: 사실 확인이 필요한 문장, 음악·영상 저작권 주의점, 과장 광고로 보일 표현\n7) A/B 테스트용 대체 훅 2개`};
+}
+
+function links(){
+ const q=(P().kw||'').trim()||(P().topic||'').trim()||'릴스',e=encodeURIComponent(q),tag=encodeURIComponent(q.replace(/\s+/g,''));
+ const L=[['유튜브 쇼츠','https://www.youtube.com/results?search_query='+encodeURIComponent(q+' #shorts'),'쇼츠 검색'],['유튜브 인기순','https://www.youtube.com/results?search_query='+e+'&sp=CAM%253D','조회수 높은 순'],['인스타 해시태그','https://www.instagram.com/explore/tags/'+tag+'/','#'+q.replace(/\s+/g,'')],['인스타 검색','https://www.instagram.com/explore/search/keyword/?q='+e,'키워드 검색'],['페이스북 동영상','https://www.facebook.com/search/videos/?q='+e,'동영상·릴스'],['틱톡 검색','https://www.tiktok.com/search?q='+e,'참고용']];
+ $('#links').innerHTML=L.map(([n,u,s])=>`<a class="b" href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗<small>${esc(s)}</small></a>`).join('');
+}
+
+function syl(t){return (t.match(/[가-힣]/g)||[]).length+(t.match(/[A-Za-z0-9]+/g)||[]).length*1.5}
+function stats(){
+ const t=P().script||'',s=Math.round(syl(t)/5.5),g=+(P().len||30);
+ $('#sSec').textContent=s+'초';$('#sChar').textContent=t.replace(/\s/g,'').length;$('#sGoal').textContent=g+'초';
+ $('#sMsg').textContent=!t?'':s>g*1.15?`목표보다 ${s-g}초 길어요. 문장을 줄이거나 길이를 늘리세요.`:s<g*0.7?'목표보다 짧아요. 예시나 결과 화면을 더해도 좋아요.':'길이 딱 좋아요.';
+ const c=P().cap||'',h=(c.match(/#[^\s#]+/g)||[]).length,first=c.split('\n')[0].length;
+ $('#capMsg').textContent=c?`해시태그 ${h}개${h>5?' — 5개를 넘으면 게시가 안 돼요!':''} · 첫 줄 ${first}자${first>125?' (125자 넘으면 접혀요)':''}`:'';
+}
+
+function checks(id,arr){
+ const ck=P().checks||(P().checks={});
+ $(id).innerHTML=arr.map((t,i)=>{const k=id+i;return `<label class="chk"><input type="checkbox" data-k="${k}" ${ck[k]?'checked':''}><span>${esc(t)}</span></label>`}).join('');
+}
+
+function done(i){const p=P(),c=p.checks||{};return [!!(p.topic),!!(p.gem),!!(p.gpt),!!(p.cla),!!(p.script),UP.every((_,j)=>c['#upList'+j])][i]}
+
+function render(){
+ const p=P();
+ $('#pSel').innerHTML=st.projects.map(x=>`<option value="${esc(x.id)}" ${x.id===p.id?'selected':''}>${esc(x.name)}</option>`).join('');
+ $$('[data-f]').forEach(el=>{el.value=p[el.dataset.f]??(el.tagName==='SELECT'?el.options[0].value:'')});
+ checks('#shootList',SHOOT);checks('#upList',UP);
+ tab(p.tab||0,true);
+}
+
+function refresh(){
+ const pr=prompts();$('#pGem').textContent=pr.gem;$('#pGpt').textContent=pr.gpt;$('#pCla').textContent=pr.cla;
+ links();stats();
+ const cur=P().tab||0;
+ $('#strip').innerHTML=STEPS.map(([n,k,r],i)=>`<button class="fr ${done(i)?'done':''} ${i===cur?'on':''}" data-r="${r}" data-t="${i}" type="button"><b>${k}</b>${n}</button>`).join('');
+ $('#tabs').innerHTML=STEPS.map(([n,k],i)=>`<button class="${i===cur?'on':''}" data-t="${i}" type="button"><b>${k}</b>${n}</button>`).join('');
+}
+
+function tab(i,quiet){P().tab=i;$$('.sec').forEach(s=>s.classList.toggle('on',+s.dataset.s===i));refresh();if(!quiet){save();window.scrollTo({top:0,behavior:'smooth'})}}
+
+async function copy(t){
+ try{await navigator.clipboard.writeText(t);toast('복사했어요 — AI 앱에 붙여넣기 하세요')}
+ catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();toast(ok?'복사했어요':'복사가 막혔어요. 글을 길게 눌러 직접 복사하세요')}
+}
+
+document.addEventListener('input',e=>{const f=e.target.dataset.f;if(f){P()[f]=e.target.value;save();refresh()}});
+document.addEventListener('change',e=>{const k=e.target.dataset.k;if(k){P().checks[k]=e.target.checked;save();refresh()}});
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-t]');if(t)return tab(+t.dataset.t);
+ const g=e.target.closest('[data-go]');if(g)return tab(+g.dataset.go);
+ const c=e.target.closest('[data-copy]');if(c)return copy(prompts()[c.dataset.copy]);
+});
+$('#pSel').onchange=e=>{st.cur=e.target.value;save();render()};
+$('#newP').onclick=()=>{const n=blank('릴스 '+(st.projects.length+1));st.projects.unshift(n);st.cur=n.id;save();render();toast('새 릴스를 만들었어요')};
+$('#renP').onclick=()=>{const n=(P().topic||'').trim().slice(0,24);if(!n)return toast('주제를 먼저 적으면 그 이름으로 바꿔요');P().name=n;save();render();toast('이름을 주제로 바꿨어요')};
+$('#delP').onclick=e=>{const b=e.currentTarget;if(!b._arm){b._arm=1;b.textContent='정말?';setTimeout(()=>{b._arm=0;b.textContent='삭제'},2500);return}
+ st.projects=st.projects.filter(x=>x.id!==st.cur);if(!st.projects.length)st.projects=[blank('새 릴스')];st.cur=st.projects[0].id;b._arm=0;b.textContent='삭제';save();render();toast('삭제했어요')};
+$('#expP').onclick=()=>copy(JSON.stringify(P(),null,1));
+$('#pull').onclick=()=>{
+ const t=P().cla||'';if(!t.trim())return toast('먼저 Claude 답변을 붙여넣으세요');
+ const m=t.match(/대본\s*[:：]?\s*\n?([\s\S]*?)(?:\n\s*(?:#+\s*)?(?:\*\*)?\s*2\s*[).．]|\n\s*#+\s*스토리보드|$)/);
+ let s=(m?m[1]:t).replace(/^[-*>\s]+/gm,'').replace(/\*\*/g,'').trim();
+ P().script=s;$('#f_script').value=s;save();tab(4);toast('대본을 프롬프터로 옮겼어요');
+};
+$('#capCopy').onclick=()=>P().cap?copy(P().cap):toast('캡션이 비어 있어요');
+
+/* 프롬프터 */
+const pr=$('#pr'),pt=$('#prText');let run=false,raf=0,last=0,acc=0;
+const loop=ts=>{if(run){const dt=last?(ts-last)/1000:0;acc+=dt*(+$('#prSpd').value)*0.9;if(acc>=1){pt.scrollTop+=Math.floor(acc);acc%=1}}last=ts;raf=requestAnimationFrame(loop)};
+const setRun=r=>{run=r;$('#prPlay').textContent=r?'일시정지':'재생'};
+$('#prOpen').onclick=()=>{
+ const t=(P().script||'').trim();if(!t)return toast('대본을 먼저 넣어주세요');
+ pt.textContent=t;pt.scrollTop=0;pr.classList.add('show');try{pr.requestFullscreen&&pr.requestFullscreen().catch(()=>{})}catch(e){}
+ setRun(false);last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+ const cd=$('#cd');let n=3;cd.style.display='flex';cd.textContent=n;
+ const it=setInterval(()=>{n--;if(n<=0){clearInterval(it);cd.style.display='none';setRun(true)}else cd.textContent=n},800);
+};
+$('#prPlay').onclick=()=>setRun(!run);
+pt.onclick=()=>setRun(!run);
+$('#prFs').oninput=e=>pt.style.setProperty('--fs',e.target.value+'px');
+$('#prMir').onclick=()=>pt.classList.toggle('mir');
+$('#prTop').onclick=()=>{pt.scrollTop=0};
+$('#prX').onclick=()=>{setRun(false);cancelAnimationFrame(raf);pr.classList.remove('show');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}};
+
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>
