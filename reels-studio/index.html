@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>한국판 숏폼 만들기</title>
-<meta name="claude:search" content="해외 숏폼 영상 링크나 파일을 넣고 버튼 하나로 AI에게 분석을 맡기면, 새 캐릭터와 한국 배경으로 바꾼 장면별 영상 프롬프트, 내레이션, 쇼츠 제목, 릴스 캡션을 정리해 주는 간단한 휴대폰용 화면. 유튜브 쇼츠·인스타 릴스 업로드 설정 안내가 함께 있다.">
+<meta name="claude:search" content="해외 숏폼 영상 링크나 파일을 넣고 버튼 하나로 AI에게 분석을 맡기면, 새 캐릭터와 한국 배경으로 바꾼 장면별 영상 프롬프트, 내레이션, 쇼츠 제목, 릴스 캡션을 정리해 주는 간단한 휴대폰용 화면. 유튜브 쇼츠·인스타 릴스 업로드 설정 안내가 함께 있다. 만든 장면 영상들을 자막과 함께 한 편으로 합쳐 갤러리에 저장하고, 커버 이미지도 저장할 수 있다.">
 <meta name="theme-color" content="#ff3b30">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
@@ -54,6 +54,11 @@ textarea{min-height:140px;resize:vertical}
 @media(max-width:560px){.two{grid-template-columns:minmax(0,1fr)}}
 .two ol{margin:6px 0 0;padding-left:20px;font-size:15px}.two li{margin:3px 0}
 .warn{font-size:14px;color:var(--mute);margin-top:10px}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;width:0;background:var(--rec);transition:width .3s}
+#out{width:100%;max-height:70vh;border-radius:12px;background:#000;margin-top:12px}
+.clip{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 6px 6px 12px}.clip span:first-child{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clip .b{min-width:44px;padding:0}
+.big:disabled{opacity:.5;cursor:wait}
+#stage{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;overflow:hidden}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
 footer{margin-top:24px;font-size:14px;color:var(--mute);display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}
@@ -108,19 +113,40 @@ footer a,footer button{color:var(--mute);background:none;border:0;font:inherit;t
       <div id="narr"></div>
     </section>
 
+    <section class="card" id="c6">
+      <div class="hd"><span class="n">6</span><h2>합쳐서 갤러리에 저장</h2></div>
+      <p class="sub" style="margin:0">영상 AI에서 받은 장면 영상들을 순서대로 고르면 한 편으로 이어 붙여요. CapCut 없이도 돼요.</p>
+      <label class="file" style="margin-top:12px"><input type="file" id="clips" accept="video/*" multiple><span id="clipsName">장면 영상 고르기 (여러 개)</span></label>
+      <div id="clipList"></div>
+      <label class="file" style="margin-top:8px"><input type="file" id="voice" accept="audio/*,video/*"><span id="voiceName">내레이션·배경음악 파일 (선택)</span></label>
+      <span class="lb" style="margin-top:12px">화질</span>
+      <div class="chips" data-k="q"><button type="button">720p 빠르게</button><button type="button">1080p 고화질</button></div>
+      <label class="tick"><input type="checkbox" id="subOn" checked>대사 자막 넣기</label>
+      <label class="tick"><input type="checkbox" id="sndOn" checked>장면 영상 소리 살리기</label>
+      <button class="big" id="mk" type="button" style="margin-top:14px">영상 합치기</button>
+      <div class="bar" id="bar" hidden><i></i></div>
+      <p class="warn" id="mkMsg">영상 길이만큼 시간이 걸려요 (30초 영상이면 약 30초). 그동안 화면을 켜두세요.</p>
+      <video id="out" controls playsinline hidden></video>
+      <div id="saveRow" hidden>
+        <button class="big" id="saveV" type="button">갤러리에 영상 저장</button>
+        <p class="warn">아이폰: 공유 창이 뜨면 <b>“비디오 저장”</b>을 누르세요. 안드로이드: 다운로드 폴더에 저장되고 갤러리에 보여요.</p>
+      </div>
+      <div class="row"><button class="b" id="saveC" type="button">커버 이미지 저장 (1080×1920)</button></div>
+    </section>
+
     <section class="card">
-      <div class="hd"><span class="n">6</span><h2>올리기</h2></div>
+      <div class="hd"><span class="n">7</span><h2>올리기</h2></div>
       <div id="caps"></div>
       <div class="two" style="margin-top:12px">
         <div class="box"><h3>유튜브 쇼츠</h3><ol>
-          <li>CapCut 내보내기: <b>1080×1920, 30fps</b></li>
-          <li>유튜브 앱 <b>＋</b> → 동영상 업로드</li>
+          <li>6번에서 갤러리에 저장한 영상 사용</li>
+          <li>유튜브 앱 <b>＋</b> → 동영상 업로드 (커버는 저장한 이미지로)</li>
           <li>세로 영상·3분 이하면 자동으로 쇼츠</li>
           <li>위 <b>쇼츠 제목</b> 붙여넣기</li>
           <li>AI로 만든 사실적인 영상이면 <b>“변경되거나 합성된 콘텐츠: 예”</b></li></ol>
           <div class="row"><a class="b" href="https://www.youtube.com/" target="_blank" rel="noopener">유튜브 열기 ↗</a></div></div>
         <div class="box"><h3>인스타 릴스</h3><ol>
-          <li>같은 1080×1920 파일 사용</li>
+          <li>갤러리에 저장한 같은 영상 사용</li>
           <li>인스타 앱 <b>＋</b> → 릴스 → 영상 선택</li>
           <li>음악은 인스타 안의 음원으로</li>
           <li>위 <b>릴스 캡션</b> 붙여넣기 (해시태그 5개까지)</li>
@@ -134,11 +160,12 @@ footer a,footer button{color:var(--mute);background:none;border:0;font:inherit;t
   <footer><button type="button" id="reset">새 영상으로 다시 시작</button><a href="pro.html">자세한 모드 (Claude·ChatGPT 분담)</a></footer>
 </div>
 <div class="toast" id="toast"></div>
+<div id="stage" aria-hidden="true"></div>
 
 <script>
 {
 const K='reelsSimple.v1',$=s=>document.querySelector(s);
-let S={style:'실사 영상',len:'30초',link:'',req:'',ans:'',fname:'',dur:0,done:{}};
+let S={q:'720p 빠르게',style:'실사 영상',len:'30초',link:'',req:'',ans:'',fname:'',dur:0,done:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -230,6 +257,84 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{const d=e.target.dataset.done;if(d!=null){S.done[d]=e.target.checked;save();render()}});
 $('#reset').onclick=e=>{const b=e.currentTarget;if(!b._a){b._a=1;b.textContent='한 번 더 누르면 지워져요';setTimeout(()=>{b._a=0;b.textContent='새 영상으로 다시 시작'},2500);return}
  S={style:S.style,len:S.len,link:'',req:'',ans:'',fname:'',dur:0,done:{}};$('#link').value='';$('#req').value='';$('#ans').value='';$('#file').value='';b._a=0;b.textContent='새 영상으로 다시 시작';save();render();scrollTo({top:0,behavior:'smooth'})};
+
+/* 6. 합치기 · 저장 */
+let clips=[],voice=null,outBlob=null,outExt='mp4',busy=false,dlP=null;
+const dl=()=>dlP||(dlP=(window.claude&&window.claude.use)?Promise.resolve(window.claude.use('downloads')).catch(()=>null):Promise.resolve(null));
+setTimeout(dl,0);
+const MT=['video/mp4;codecs="avc1.640028,mp4a.40.2"','video/mp4;codecs="avc1.42E01E,mp4a.40.2"','video/mp4;codecs="avc1,mp4a.40.2"','video/mp4;codecs=avc1','video/mp4','video/webm;codecs="vp9,opus"','video/webm'];
+const mime=window.MediaRecorder?MT.find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}}):null;
+const msg=t=>{$('#mkMsg').textContent=t};
+const today=()=>{const d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'_'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')};
+function clipUI(){
+ $('#clipList').innerHTML=clips.map((f,i)=>`<div class="box clip"><span>${i+1}. ${esc(f.name)}</span><span class="row" style="margin:0;flex-wrap:nowrap"><button class="b" data-up="${i}" type="button" aria-label="위로">↑</button><button class="b" data-rm="${i}" type="button" aria-label="빼기">✕</button></span></div>`).join('');
+ $('#clipsName').textContent=clips.length?`${clips.length}개 골랐어요 · 더 추가하기`:'장면 영상 고르기 (여러 개)';
+}
+$('#clips').onchange=e=>{clips.push(...e.target.files);e.target.value='';clipUI()};
+$('#voice').onchange=e=>{voice=e.target.files[0]||null;$('#voiceName').textContent=voice?voice.name:'내레이션·배경음악 파일 (선택)'};
+$('#clipList').onclick=e=>{const u=e.target.closest('[data-up]'),r=e.target.closest('[data-rm]');
+ if(u){const i=+u.dataset.up;if(i>0)[clips[i-1],clips[i]]=[clips[i],clips[i-1]]}if(r)clips.splice(+r.dataset.rm,1);clipUI()};
+const wait=(el,ev,ms)=>new Promise(r=>{const t=setTimeout(()=>r(false),ms);el.addEventListener(ev,()=>{clearTimeout(t);r(true)},{once:true})});
+function cover(g,v,W,H){const vw=v.videoWidth||W,vh=v.videoHeight||H,k=Math.max(W/vw,H/vh),w=vw*k,h=vh*k;g.fillStyle='#000';g.fillRect(0,0,W,H);g.drawImage(v,(W-w)/2,(H-h)/2,w,h)}
+function lines(g,t,max){const out=[];for(const para of t.split('\n')){let cur='';for(const ch of para.split(/(\s+)/)){const tryL=cur+ch;if(g.measureText(tryL).width<=max||!cur.trim()){if(g.measureText(tryL).width>max){for(const c of ch){if(g.measureText(cur+c).width>max&&cur){out.push(cur);cur=''}cur+=c}}else cur=tryL}else{out.push(cur.trim());cur=ch.trim()}}if(cur.trim())out.push(cur.trim())}return out}
+function text(g,t,W,y,size,font){g.font=`${font} ${size}px ${font==='400'?'"Black Han Sans",':''}"Noto Sans KR",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+ const L=lines(g,t,W*0.84).slice(0,4);L.forEach((l,i)=>{const yy=y+(i-(L.length-1)/2)*size*1.3;g.lineWidth=size*0.2;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(l,W/2,yy);g.fillStyle='#fff';g.fillText(l,W/2,yy)})}
+$('#mk').onclick=async()=>{
+ if(busy)return;if(!clips.length)return toast('장면 영상을 먼저 고르세요');
+ if(!mime||!HTMLCanvasElement.prototype.captureStream)return msg('이 브라우저는 영상 합치기를 못 해요. 크롬이나 사파리 최신 버전, 또는 CapCut을 써주세요.');
+ const AC=window.AudioContext||window.webkitAudioContext,ac=new AC();try{await ac.resume()}catch(e){}
+ busy=true;$('#mk').disabled=true;$('#saveRow').hidden=true;$('#out').hidden=true;$('#bar').hidden=false;$('#bar i').style.width='0';
+ const stage=$('#stage'),urls=[];
+ try{
+  try{await document.fonts.load('800 40px "Noto Sans KR"')}catch(e){}
+  const W=S.q.startsWith('1080')?1080:720,H=Math.round(W*16/9),cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,W,H);
+  msg('장면 영상을 읽는 중…');
+  const items=[];let total=0;
+  for(const f of clips){const url=URL.createObjectURL(f);urls.push(url);const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.src=url;stage.appendChild(v);
+   if(!await wait(v,'loadeddata',15000))throw new Error(f.name+' 파일을 열 수 없어요');
+   let buf=null;if($('#sndOn').checked){try{buf=await ac.decodeAudioData(await f.arrayBuffer())}catch(e){}}
+   const d=isFinite(v.duration)?v.duration:8;items.push({v,buf,d});total+=d}
+  let vb=null;if(voice){try{vb=await ac.decodeAudioData(await voice.arrayBuffer())}catch(e){toast('내레이션 파일은 못 읽어서 빼고 만들어요')}}
+  const dest=ac.createMediaStreamDestination(),stream=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
+  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:W===1080?8e6:5e6}),chunks=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};const stopped=new Promise(r=>rec.onstop=r);
+  const sc=scenes(S.ans),sub=$('#subOn').checked;let past=0,vsrc=null;
+  rec.start(1000);
+  if(vb){vsrc=ac.createBufferSource();vsrc.buffer=vb;vsrc.connect(dest);vsrc.start()}
+  for(let i=0;i<items.length;i++){const it=items[i],cap=sub&&sc[i]?sc[i].d:'';msg(`${i+1}/${items.length} 장면 붙이는 중… 화면을 켜두세요`);
+   try{await it.v.play()}catch(e){throw new Error('영상 재생이 막혔어요. 다시 눌러주세요')}
+   let a=null;if(it.buf){a=ac.createBufferSource();a.buffer=it.buf;a.connect(dest);a.start(0,it.v.currentTime)}
+   await new Promise(res=>{let end=false;const fin=()=>{if(!end){end=true;res()}};it.v.onended=fin;
+    const step=()=>{if(end)return;cover(g,it.v,W,H);if(cap)text(g,cap,W,H*0.72,Math.round(W*0.062),'800');$('#bar i').style.width=Math.min(100,(past+it.v.currentTime)/total*100)+'%';if(it.v.ended||it.v.currentTime>=it.d-0.03)fin();else requestAnimationFrame(step)};requestAnimationFrame(step)});
+   if(a)try{a.stop()}catch(e){}past+=it.d}
+  if(vsrc)try{vsrc.stop()}catch(e){}
+  await new Promise(r=>setTimeout(r,200));rec.stop();await stopped;
+  outExt=mime.includes('mp4')?'mp4':'webm';outBlob=new Blob(chunks,{type:'video/'+outExt});
+  const o=$('#out');if(o.src)URL.revokeObjectURL(o.src);o.src=URL.createObjectURL(outBlob);o.hidden=false;$('#saveRow').hidden=false;$('#bar i').style.width='100%';
+  msg(`완성! ${Math.round(total)}초 · ${(outBlob.size/1048576).toFixed(1)}MB${outExt==='webm'?' · 이 폰은 webm으로 만들어져요. 인스타에 안 올라가면 CapCut으로 한 번 내보내세요.':''}`);
+ }catch(e){msg('멈췄어요: '+(e&&e.message||e))}
+ finally{busy=false;$('#mk').disabled=false;stage.innerHTML='';urls.forEach(u=>URL.revokeObjectURL(u));try{ac.close()}catch(e){}}
+};
+async function saveFile(data,name,okMsg){
+ const d=await dl();
+ if(d){try{await d.save({filename:name,data});toast(okMsg)}catch(e){const c=e&&e.code;if(c==='declined')return;
+  toast(c==='host_unavailable'?'이 앱에서는 저장이 안 돼요. 브라우저로 열어주세요':c==='rate_limited'?'잠시 후 다시 눌러주세요':'저장하지 못했어요 ('+(c||'오류')+')')}return}
+ const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast(okMsg);
+}
+$('#saveV').onclick=()=>outBlob?saveFile(outBlob,`한국판숏폼_${today()}.${outExt}`,'저장했어요! 사진(갤러리) 앱을 확인하세요'):toast('먼저 영상을 합치세요');
+$('#saveC').onclick=async()=>{
+ const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+ let drawn=false;
+ if(clips[0]){const u=URL.createObjectURL(clips[0]),v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=u;$('#stage').appendChild(v);
+  if(await wait(v,'loadeddata',8000)){v.currentTime=Math.min(1,(v.duration||2)/2);await wait(v,'seeked',4000);cover(g,v,W,H);drawn=true}v.remove();URL.revokeObjectURL(u)}
+ if(!drawn){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#ff3b30');gr.addColorStop(1,'#111214');g.fillStyle=gr;g.fillRect(0,0,W,H)}
+ const sh=g.createLinearGradient(0,0,0,H*0.6);sh.addColorStop(0,'rgba(0,0,0,.55)');sh.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sh;g.fillRect(0,0,W,H*0.6);
+ try{await document.fonts.load('400 120px "Black Han Sans"')}catch(e){}
+ const t=(pick(sections(S.ans),'쇼츠')||'한국판 숏폼').replace(/#\S+/g,'').trim()||'한국판 숏폼';
+ text(g,t,W,H*0.3,120,'400');
+ cv.toBlob(b=>b?saveFile(b,`커버_${today()}.png`,'커버를 저장했어요'):toast('이미지를 못 만들었어요'),'image/png');
+};
+
 render();
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 }
