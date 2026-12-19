@@ -218,10 +218,13 @@ input[type=range],input[type=checkbox]{accent-color:var(--rec)}
     <p class="hint">녹화는 실제 영상 길이만큼 걸립니다(10분 영상 = 약 10분). 그동안 화면을 켜 두고 이 앱을 보고 있어야 해요.</p>
     <div class="msg" id="renderMsg"></div>
     <div class="row hide" id="doneRow">
-      <button class="main" id="btnSave">영상 저장</button>
+      <button class="main" id="btnSave">갤러리에 저장</button>
+      <button id="btnDown">파일로 다운로드</button>
       <button id="btnSrt">자막(SRT) 저장</button>
     </div>
     <video id="outVid" class="hide" controls playsinline style="width:100%;margin-top:10px;border-radius:10px"></video>
+    <div class="row"><button id="btnImgsSave">장면 이미지 전부 갤러리에 저장</button></div>
+    <p class="hint" id="saveHint">안드로이드: 휴대폰의 "Download" 폴더에 저장되고, 갤러리 앱의 Download 앨범(구글 포토는 "기기 내 사진 → Download")에서 보여요. 아이폰: 공유 창이 뜨면 "비디오 저장"(사진은 "이미지 저장")을 누르면 사진 앱에 들어가요.</p>
   </div>
 </section>
 
@@ -451,6 +454,12 @@ async function setAud(s,f,subT){s.aud=f;s.subT=subT||null;s.subText=subT?s.text:
 const alertMsg=t=>{say('renderMsg',t);say('scriptMsg',t)};
 const loadImg=u=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=u});
 let _ac;const actx=()=>_ac||(_ac=new (window.AudioContext||window.webkitAudioContext)());
+// 아이폰 무음 스위치가 켜져 있어도 소리가 나게 하고, 첫 터치 때 오디오를 깨움
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+function unlockAudio(){const ac=actx();ac.resume&&ac.resume();try{const b=ac.createBuffer(1,1,22050),n=ac.createBufferSource();n.buffer=b;n.connect(ac.destination);n.start(0)}catch(e){}}
+['pointerdown','touchend','keydown'].forEach(t=>document.addEventListener(t,unlockAudio,{once:true,capture:true}));
+// 작게 녹음된 음성은 자동으로 키워서(최대 6배) 잘 들리게
+function loud(buf){if(buf._g)return buf._g;let pk=0;for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let i=0;i<d.length;i+=3){const v=Math.abs(d[i]);if(v>pk)pk=v}}return buf._g=pk>0.001?Math.min(6,Math.max(1,0.89/pk)):1}
 $('fImg').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f&&scenes[cur]){await setImg(scenes[cur],f);renderScenes();save()}};
 $('fAud').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f&&scenes[cur]){await setAud(scenes[cur],f);renderScenes();save()}};
 $('btnBulkImg').onclick=()=>$('fImgs').click();$('btnBulkAud').onclick=()=>$('fAuds').click();
@@ -572,7 +581,7 @@ function wav(samples,rate){const n=samples.length,b=new ArrayBuffer(44+n*2),v=ne
   w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
   for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,samples[i]))*32767,true);return new Blob([b],{type:'audio/wav'})}
 let playing=null;
-function playBuf(buf){try{playing&&playing.stop()}catch(e){}const ac=actx();ac.resume();const n=ac.createBufferSource();n.buffer=buf;n.connect(ac.destination);n.start();playing=n}
+function playBuf(buf){try{playing&&playing.stop()}catch(e){}const ac=actx();ac.resume();const n=ac.createBufferSource(),g=ac.createGain();g.gain.value=loud(buf);n.buffer=buf;n.connect(g).connect(ac.destination);n.start();playing=n}
 async function tryVoice(){
   if(vBusy)return;vBusy=true;$('btnVTry').disabled=true;
   try{await ready();$('vStat').textContent=curLabel()+' 만드는 중…';
@@ -834,18 +843,20 @@ $('bgm').onchange=e=>{bgmBlob=e.target.files[0]||null};
 /* ---------- 재생/녹화 ---------- */
 async function play(recording){
   if(!scenes.length)return say('renderMsg','장면이 없어요.');
-  const miss=scenes.filter(s=>!s.imgEl).length;if(miss&&recording)say('renderMsg',`이미지 없는 장면 ${miss}개는 검은 화면으로 나와요.`);else say('renderMsg','');
+  const miss=scenes.filter(s=>!s.imgEl).length,mute=scenes.filter(s=>!s.audBuf).length,warn=[];
+  if(mute)warn.push(mute===scenes.length?'⚠ 나레이션이 하나도 없어서 소리가 안 나요. 3단계 "목소리"에서 "전체 나레이션 만들기"를 먼저 눌러주세요.':`⚠ 음성 없는 장면 ${mute}개는 소리 없이 자막만 나와요.`);
+  if(miss&&recording)warn.push(`이미지 없는 장면 ${miss}개는 검은 화면으로 나와요.`);say('renderMsg',warn.join(' '));
   const [w,h]=$('res').value.split('x').map(Number);cv.width=w;cv.height=h;TL=timeline();
   const T=TL[TL.length-1].t1,ac=actx();await ac.resume();
-  const dest=ac.createMediaStreamDestination(),out=recording?dest:ac.destination;
+  const dest=ac.createMediaStreamDestination(),out=ac.createGain();out.connect(ac.destination);if(recording)out.connect(dest); // 녹화 중에도 스피커로 들림
   const t0=ac.currentTime+0.3,srcs=[];
   if(recording){const o=ac.createOscillator(),g=ac.createGain();g.gain.value=0;o.connect(g).connect(dest);o.start();srcs.push(o)} // 무음 구간에도 오디오 트랙이 끊기지 않게
-  TL.forEach(x=>{if(x.s.audBuf){const n=ac.createBufferSource();n.buffer=x.s.audBuf;n.connect(out);n.start(t0+x.t0);srcs.push(n)}});
+  TL.forEach(x=>{if(x.s.audBuf){const n=ac.createBufferSource(),g=ac.createGain();g.gain.value=loud(x.s.audBuf);n.buffer=x.s.audBuf;n.connect(g).connect(out);n.start(t0+x.t0);srcs.push(n)}});
   if(bgmBlob){try{const b=await ac.decodeAudioData(await bgmBlob.arrayBuffer()),n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;n.loop=true;g.gain.setValueAtTime(+$('bgmVol').value/100,t0);g.gain.setValueAtTime(+$('bgmVol').value/100,t0+T-2);g.gain.linearRampToValueAtTime(0,t0+T);n.connect(g).connect(out);n.start(t0);n.stop(t0+T);srcs.push(n)}catch(e){say('renderMsg','배경음악 파일을 읽을 수 없어요.')}}
   let mr=null,ch=[];
   if(recording){
     const fps=+$('fps').value,vs=cv.captureStream(fps),st=new MediaStream([...vs.getVideoTracks(),...dest.stream.getAudioTracks()]);
-    const types=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4']; // webm 우선(안드로이드 크롬), 아이폰 사파리는 mp4
+    const types=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1,opus','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']; // 갤러리에서 잘 열리는 mp4 우선
     const mt=types.find(x=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x))||'';outExt=mt.includes('mp4')?'mp4':'webm';
     mr=new MediaRecorder(st,{mimeType:mt||undefined,videoBitsPerSecond:w>=1920||h>=1920?8e6:5e6});
     mr.ondataavailable=e=>e.data.size&&ch.push(e.data);mr.start(1000);
@@ -863,8 +874,9 @@ async function play(recording){
   if(wl)wl.release().catch(()=>{});
   $('btnStop').classList.add('hide');$('btnRender').disabled=$('btnPreview').disabled=false;
   if(mr){await new Promise(r=>{mr.onstop=r;mr.stop()});outBlob=new Blob(ch,{type:mr.mimeType||'video/webm'});
+    if(outExt==='webm')outBlob=await webmDuration(outBlob,(ac.currentTime-t0)*1000);
     const v=$('outVid');v.src=URL.createObjectURL(outBlob);v.classList.remove('hide');$('doneRow').classList.remove('hide');
-    say('renderMsg',`완성! ${(outBlob.size/1048576).toFixed(1)}MB ${outExt.toUpperCase()} — "영상 저장"을 누르세요.${outExt==='webm'?' (webm은 유튜브에 그대로 올릴 수 있어요)':''}`);
+    say('renderMsg',`완성! ${(outBlob.size/1048576).toFixed(1)}MB ${outExt.toUpperCase()} — "갤러리에 저장"을 누르세요.${mute?' (음성 없는 장면이 있어요)':''}`);
   }
   $('renderStat').textContent=`총 ${scenes.length}장면 · ${fmt(T)}`;
 }
@@ -875,13 +887,42 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&!$('btnSto
 
 /* ---------- 저장 ---------- */
 const name=()=>($('topic').value.trim()||'longform').replace(/[\\/:*?"<>|]/g,'').slice(0,40);
-async function saveFile(blob,fn){
-  if(downloads){try{await downloads.save({filename:fn,data:blob});return}catch(e){if(e&&e.code==='declined')return}}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();
-  say('renderMsg','저장이 안 되면 위 영상을 길게 눌러 "동영상 저장"을 고르세요.');
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+async function shareFiles(files){ // 아이폰: 공유 창 → "비디오/이미지 저장" = 사진 앱
+  if(!(navigator.canShare&&navigator.canShare({files})))return false;
+  try{await navigator.share({files});return true}catch(e){return e&&e.name==='AbortError'}
 }
-$('btnSave').onclick=()=>outBlob&&saveFile(outBlob,name()+'.'+outExt);
-function srt(){const tc=s=>{const ms=Math.round(s*1000),h=Math.floor(ms/36e5),m=Math.floor(ms/6e4)%60,se=Math.floor(ms/1e3)%60;return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(se).padStart(2,'0')},${String(ms%1000).padStart(3,'0')}`};let n=0;return timeline().flatMap(x=>x.subs).map(s=>`${++n}\n${tc(s.t0)} --> ${tc(s.t1)}\n${s.text}\n`).join('\n')}
+function dl(blob,fn){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+async function saveFile(blob,fn,gallery){
+  if(gallery&&isIOS&&await shareFiles([new File([blob],fn,{type:(blob.type||'').split(';')[0]})]))return;
+  if(downloads){try{await downloads.save({filename:fn,data:blob});say('renderMsg','저장했어요.');return}catch(e){if(e&&e.code==='declined')return}}
+  dl(blob,fn);
+  say('renderMsg',isIOS?'저장 창이 안 뜨면 위 영상을 길게 눌러 "비디오 저장"을 고르세요.':'"Download" 폴더에 저장했어요. 갤러리의 Download 앨범에서 볼 수 있어요. 안 되면 위 영상 오른쪽 아래 ⋮ → 다운로드를 누르세요.');
+}
+$('btnSave').onclick=()=>outBlob&&saveFile(outBlob,name()+'.'+outExt,true);
+$('btnDown').onclick=()=>outBlob&&saveFile(outBlob,name()+'.'+outExt,false);
+$('btnImgsSave').onclick=async()=>{
+  const list=scenes.map((s,i)=>s.img&&new File([s.img],`${name()}_장면${String(i+1).padStart(2,'0')}.${/png/.test(s.img.type)?'png':'jpg'}`,{type:s.img.type||'image/jpeg'})).filter(Boolean);
+  if(!list.length)return say('renderMsg','저장할 이미지가 없어요.');
+  if(isIOS&&await shareFiles(list))return;
+  for(let i=0;i<list.length;i++){say('renderMsg',`이미지 저장 중… ${i+1}/${list.length} (여러 파일 다운로드를 허용해 주세요)`);
+    if(downloads){try{await downloads.save({filename:list[i].name,data:list[i]})}catch(e){if(e&&e.code==='declined')return}}else dl(list[i],list[i].name);await new Promise(r=>setTimeout(r,400))}
+  say('renderMsg',`이미지 ${list.length}장을 저장했어요.${isIOS?'':' 갤러리의 Download 앨범에서 볼 수 있어요.'}`);
+};
+// MediaRecorder webm에는 길이 정보가 없어 갤러리·플레이어에서 길이/탐색이 깨짐 → Duration 넣기
+async function webmDuration(blob,ms){
+  try{const u=new Uint8Array(await blob.slice(0,Math.min(blob.size,65536)).arrayBuffer());
+    const vlen=b=>{let l=1,m=0x80;while(l<=8&&!(b&m)){l++;m>>=1}return l};
+    for(let i=0;i<u.length-4;i++){if(u[i]===0x15&&u[i+1]===0x49&&u[i+2]===0xA9&&u[i+3]===0x66){ // Info
+      const sp=i+4,sl=vlen(u[sp]);let size=u[sp]&((0xFF>>sl));for(let k=1;k<sl;k++)size=size*256+u[sp+k];
+      const body=sp+sl,end=body+size;if(end>u.length)return blob;
+      for(let j=body;j<end-1;j++)if(u[j]===0x44&&u[j+1]===0x89)return blob; // 이미 있음
+      const du=new Uint8Array(11);du[0]=0x44;du[1]=0x89;du[2]=0x88;new DataView(du.buffer).setFloat64(3,ms);
+      const ns=size+11;if(ns>=Math.pow(2,7*sl)-1)return blob;
+      const hd=new Uint8Array(sl);let x=ns;for(let k=sl-1;k>=0;k--){hd[k]=x&0xFF;x=Math.floor(x/256)}hd[0]|=(0x80>>(sl-1));
+      return new Blob([u.slice(0,sp),hd,u.slice(body,end),du,blob.slice(end)],{type:blob.type})}}
+  }catch(e){}return blob
+}
 $('btnSrt').onclick=()=>saveFile(new Blob([srt()],{type:'text/plain'}),name()+'.srt');
 
 /* ---------- 불러오기 ---------- */
