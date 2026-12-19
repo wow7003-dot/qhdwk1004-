@@ -138,7 +138,7 @@ def calc(o):
     img = blank(opaque=True); d = ImageDraw.Draw(img)
     y = 300
     for i, ln in enumerate(o["lines"]):
-        f = font(78 if i == 0 else 96)
+        f = fit(d, ln, 78 if i == 0 else 96, W - 240)
         d.text(((W - text_w(d, ln, f)) // 2, y), ln, font=f, fill=WHITE if i == 0 else GOLD)
         y += 170
     if o.get("note"):
@@ -208,7 +208,7 @@ def bars(o):
     items = o["items"]
     hi = max(it["value"] for it in items) * 1.15
     base, top_y = H - 330, 300
-    bw, gap = 300, 220
+    bw, gap = (300, 220) if len(items) <= 3 else (230, 90)
     x = (W - (len(items) * bw + (len(items) - 1) * gap)) // 2
     for i, it in enumerate(items):
         last = i == len(items) - 1
