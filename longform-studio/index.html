@@ -275,7 +275,7 @@ if(window.claude&&claude.use){
   claude.use('sample').then(s=>{sample=s;if(!s)noAI()});
   claude.use('downloads').then(d=>downloads=d);
 }else noAI();
-function noAI(){$('btnWrite').classList.add('hide');$('aiHint').textContent='이 화면에서는 앱 안 Claude를 쓸 수 없어요. "외부 AI용 프롬프트 복사"를 눌러 Claude·ChatGPT·Gemini 앱에서 대본을 받은 뒤 2단계에 붙여넣으세요.'}
+function noAI(){const o=document.querySelector('#imgEng [value=claude]');if(o){o.disabled=true;o.textContent='Claude 일러스트 (Claude 앱에서 열었을 때만)';document.getElementById('imgEng').value='poll'}$('btnWrite').classList.add('hide');$('aiHint').textContent='이 화면에서는 앱 안 Claude를 쓸 수 없어요. "외부 AI용 프롬프트 복사"를 눌러 Claude·ChatGPT·Gemini 앱에서 대본을 받은 뒤 2단계에 붙여넣으세요.'}
 async function ask(prompt,out,onText){
   if(!sample)throw {message:'앱 안 AI를 쓸 수 없어요'};
   const r=await sample(prompt,{modelTier:'default',onText:onText?({text})=>onText(text):undefined});
@@ -556,7 +556,13 @@ async function canPoll(){
 function scenePrompt(s){return (s.prompt||'').trim()}
 async function claudePrompt(s){
   if(scenePrompt(s))return scenePrompt(s);
-  if(!sample)throw new Error('앱 안 AI를 쓸 수 없어요');
+  if(!sample){ // 일반 웹 주소: Pollinations 무료 텍스트로 영어 프롬프트 만들기 (하루 약 100회)
+    const ask='Write ONE short English image prompt (max 40 words) for this Korean narration. Describe subject, setting, era, composition, lighting. Answer with the prompt only. Narration: '+s.text.slice(0,600);
+    const r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(ask));
+    const t=(await r.text()).trim();
+    if(!r.ok||!t||t.length>600||/^[{<]/.test(t))throw new Error('prompt');
+    return (s.prompt=t.replace(/^"|"$/g,''));
+  }
   const r=await sample(`Write ONE short English image-generation prompt (max 40 words) that visualizes this Korean documentary narration. Describe subject, setting, era, composition, lighting. No text in image. Answer with the prompt only.\n\nNarration: ${s.text}`,{modelTier:'quick'});
   return (s.prompt=r.text.trim().replace(/^"|"$/g,''));
 }
