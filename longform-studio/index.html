@@ -56,7 +56,12 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--rec)}
 pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;max-height:220px;overflow:auto}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--rec);display:inline-block;animation:bl 1s infinite}
 @keyframes bl{50%{opacity:.2}}@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+input[type=range],input[type=checkbox]{accent-color:var(--rec)}
 .hide{display:none!important}
+.voices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
+.voices button{min-height:44px;padding:0 4px;font-size:14px}
+.voices button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:420px){.voices{grid-template-columns:repeat(5,minmax(0,1fr))}.voices button{font-size:13px}}
 @media(max-width:420px){.scene{grid-template-columns:84px minmax(0,1fr)}.grid2{grid-template-columns:1fr}}
 </style>
 </head>
@@ -116,6 +121,23 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 <section id="s-scenes">
   <h2>3. 장면</h2>
   <p class="hint">장면마다 이미지(필수)와 나레이션 음성(선택)을 넣으세요. 음성이 없으면 글자 수로 길이를 정하고 자막만 나옵니다. 이미지는 프롬프트를 복사해 무료 이미지 생성기(Bing Image Creator, Gemini, ChatGPT 등)에서 만든 뒤 사진첩에서 고르면 됩니다.</p>
+  <div class="card" id="voiceCard">
+    <label>AI 나레이션 목소리</label>
+    <p class="hint">목소리 10개 중 하나를 골라 "들어보기"로 확인한 뒤 "전체 나레이션 만들기"를 누르세요. 대본을 이 목소리로 읽은 음성이 장면마다 들어가고, 자막도 문장 길이에 맞춰집니다.</p>
+    <div class="voices" id="voices" role="group" aria-label="목소리 선택"></div>
+    <label for="vSpeed">말하기 속도 <span id="vSpeedV">1.0배</span></label>
+    <input type="range" id="vSpeed" min="0.8" max="1.3" step="0.05" value="1" style="width:100%">
+    <label for="vSample">들어볼 문장</label>
+    <input type="text" id="vSample" value="안녕하세요. 오늘은 아주 흥미로운 이야기를 들려드릴게요.">
+    <div class="row">
+      <button id="btnVTry">들어보기</button>
+      <button class="main" id="btnVAll">전체 나레이션 만들기</button>
+      <button id="btnVStop" class="hide">멈춤</button>
+    </div>
+    <label class="hint" style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" id="vOver"> 이미 음성이 있는 장면도 다시 만들기</label>
+    <div class="bar"><i id="vProg"></i></div>
+    <p class="hint" id="vStat">처음 한 번은 음성 엔진(약 150MB)을 내려받아요. 와이파이에서 하세요. 그다음부터는 폰에 저장돼 바로 시작합니다.</p>
+  </div>
   <div class="row"><button id="btnBulkImg">이미지 한꺼번에 넣기</button><button id="btnBulkAud">음성 한꺼번에 넣기</button></div>
   <p class="hint">한꺼번에 넣으면 파일 이름 순서대로 장면 1, 2, 3…에 들어갑니다.</p>
   <div id="sceneList"></div>
@@ -193,8 +215,9 @@ function db(){if(!dbp)dbp=new Promise((ok,no)=>{try{const r=indexedDB.open('long
 async function put(k,v){try{const d=await db();d.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}
 async function get(k){try{const d=await db();return await new Promise(ok=>{const r=d.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)})}catch(e){return null}}
 let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{
+  put('voice',{sid:vSid,speed:$('vSpeed').value});
   put('form',{topic:$('topic').value,mins:$('mins').value,tone:$('tone').value,ref:$('ref').value,script:$('script').value,style:$('style').value});
-  put('scenes',scenes.map(s=>({id:s.id,text:s.text,prompt:s.prompt,img:s.img||null,aud:s.aud||null})));
+  put('scenes',scenes.map(s=>({id:s.id,text:s.text,prompt:s.prompt,img:s.img||null,aud:s.aud||null,subT:s.subT||null,subText:s.subText||null})));
 },400)}
 ['topic','mins','tone','ref','script','style'].forEach(i=>$(i).addEventListener('input',()=>{save();if(i==='script')stat()}));
 
@@ -294,7 +317,8 @@ function renderScenes(){
         <button data-a="img">이미지</button>
         <button data-a="aud">음성 파일</button>
         <button data-a="rec" class="mic">녹음</button>
-        <button data-a="tts">읽어보기</button>
+        <button data-a="ai">AI 음성</button>
+        <button data-a="tts">듣기</button>
         <button data-a="cp">프롬프트 복사</button>
         <button data-a="ed">수정</button>
       </div>
@@ -314,14 +338,15 @@ $('sceneList').addEventListener('click',async e=>{
   if(a==='cp')copy((s.prompt||s.text)+(s.prompt?'':' — '+$('style').value),'scriptMsg','');
   if(a==='del'){scenes.splice(i,1);renderScenes();save()}
   if(a==='noaud'){s.aud=null;s.audBuf=null;renderScenes();save()}
-  if(a==='tts')speak(s.text);
+  if(a==='tts'){if(s.audBuf)playBuf(s.audBuf);else speak(s.text)}
+  if(a==='ai')narrate([i],b);
 });
 $('sceneList').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.a==='img'){cur=+e.target.closest('.scene').dataset.i;$('fImg').click()}});
 $('sceneList').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;scenes[+e.target.closest('.scene').dataset.i][f]=e.target.value;save();if(f==='text')renderScenes()});
 function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';speechSynthesis.speak(u)}catch(e){}}
 
 async function setImg(s,f){s.img=f;s.url=URL.createObjectURL(f);s.imgEl=await loadImg(s.url)}
-async function setAud(s,f){s.aud=f;try{s.audBuf=await actx().decodeAudioData(await f.arrayBuffer())}catch(e){s.aud=null;s.audBuf=null;alertMsg('이 음성 파일 형식은 읽을 수 없어요(mp3·wav·m4a 권장).')}}
+async function setAud(s,f,subT){s.aud=f;s.subT=subT||null;s.subText=subT?s.text:null;try{s.audBuf=await actx().decodeAudioData(await f.arrayBuffer())}catch(e){s.aud=null;s.audBuf=null;alertMsg('이 음성 파일 형식은 읽을 수 없어요(mp3·wav·m4a 권장).')}}
 const alertMsg=t=>{say('renderMsg',t);say('scriptMsg',t)};
 const loadImg=u=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=u});
 let _ac;const actx=()=>_ac||(_ac=new (window.AudioContext||window.webkitAudioContext)());
@@ -331,6 +356,119 @@ $('btnBulkImg').onclick=()=>$('fImgs').click();$('btnBulkAud').onclick=()=>$('fA
 const byName=fs=>[...fs].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
 $('fImgs').onchange=async e=>{const fs=byName(e.target.files);e.target.value='';for(let i=0;i<fs.length&&i<scenes.length;i++)await setImg(scenes[i],fs[i]);renderScenes();save()};
 $('fAuds').onchange=async e=>{const fs=byName(e.target.files);e.target.value='';for(let i=0;i<fs.length&&i<scenes.length;i++)await setAud(scenes[i],fs[i]);renderScenes();save()};
+
+
+/* ---------- AI 나레이션 (Supertonic 3, 폰 안에서 실행) ---------- */
+// 엔진: sherpa-onnx WebAssembly + Supertonic 3 다국어 모델(목소리 10개). 전부 jsDelivr에서 받아 이 폰에서 돌아갑니다.
+function makeEngine(){
+  const CDN='https://cdn.jsdelivr.net/npm/';
+  const RT=CDN+'@3sln/donki-lle@0.2.2/vendor/sherpa/';
+  const VOICE=CDN+'@3sln/donki-lle-voice-multi@0.1.1/voice.js';
+  let M=null,api=null,tts=null,loading=null;
+  const idb=()=>new Promise(ok=>{setTimeout(()=>ok(null),3000);try{const r=indexedDB.open('lf-voice',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch(e){ok(null)}});
+  let dbp=null;const db=()=>dbp||(dbp=idb());
+  const cget=async k=>{const d=await db();if(!d)return null;return new Promise(ok=>{try{const q=d.transaction('f').objectStore('f').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)}catch(e){ok(null)}})};
+  const cput=async(k,v)=>{const d=await db();if(!d)return;try{d.transaction('f','readwrite').objectStore('f').put(v,k)}catch(e){}};
+  const b64=s=>{if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s);const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u};
+  async function load(progress){
+    if(tts)return info();if(loading)return loading;
+    loading=(async()=>{
+      const [rt,a,vm]=await Promise.all([import(RT+'runtime.js'),import(RT+'api.js'),import(VOICE)]);
+      api=a;const voice=vm.default;M=await rt.default({print:()=>{},printErr:()=>{}});
+      M.FS.mkdirTree('/v');const total=voice.bytes;let done=0;progress(0);
+      for(const [name,f] of Object.entries(voice.files)){
+        const key=name+'@0.1.1';let buf=await cget(key);
+        if(!(buf instanceof Uint8Array)||buf.length!==f.size){
+          buf=new Uint8Array(f.size);let off=0;
+          for(const part of f.parts){const chunk=b64((await import(CDN+part)).default);buf.set(chunk,off);off+=chunk.length;done+=chunk.length;progress(done/total)}
+          if(off!==f.size)throw new Error(name+' 크기가 맞지 않아요');
+          await cput(key,buf);
+        }else{done+=f.size;progress(done/total)}
+        M.FS.writeFile('/v/'+name,buf);buf=null;
+      }
+      const cfg=Object.fromEntries(Object.entries(voice.config.supertonic).map(([k,v])=>[k,'/v/'+v]));
+      tts=api.createOfflineTts(M,{offlineTtsModelConfig:{numThreads:1,debug:0,provider:'cpu',offlineTtsSupertonicModelConfig:cfg},ruleFsts:'',ruleFars:'',maxNumSentences:1});
+      for(const name of Object.keys(voice.files)){try{M.FS.unlink('/v/'+name)}catch(e){}}
+      return info();
+    })();
+    loading.catch(()=>{loading=null});
+    return loading;
+  }
+  const info=()=>({speakers:tts.numSpeakers||10,rate:tts.sampleRate});
+  function synth({text,sid,speed}){
+    const a=tts.generateWithConfig(text,{sid:sid|0,speed:speed||1,numSteps:8,extra:{lang:'ko'}});
+    return {samples:a.samples,rate:a.sampleRate};
+  }
+  return {load,synth};
+}
+let eng=null;
+function engine(){
+  if(eng)return eng;
+  const page=()=>{const e=makeEngine();return {load:p=>e.load(p),synth:async a=>e.synth(a)}};
+  try{
+    const src=`const e=(${makeEngine.toString()})();self.onmessage=async({data})=>{const{id,op,args}=data;try{const result=op==='load'?await e.load(p=>self.postMessage({id,progress:p})):e.synth(args);self.postMessage({id,result},result&&result.samples?[result.samples.buffer]:[])}catch(err){self.postMessage({id,error:String(err&&err.message||err)})}};`;
+    const w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})),{type:'module'});
+    let seq=0,dead=null;const pend=new Map();
+    const call=(op,args,prog)=>new Promise((ok,no)=>{if(dead)return no(dead);const id=++seq;pend.set(id,{ok,no,prog});w.postMessage({id,op,args})});
+    w.onmessage=({data})=>{const q=pend.get(data.id);if(!q)return;if('progress' in data){q.prog&&q.prog(data.progress);return}pend.delete(data.id);data.error?q.no(new Error(data.error)):q.ok(data.result)};
+    const viaW={load:p=>call('load',null,p),synth:a=>call('synth',a)};
+    w.onerror=ev=>{ev.preventDefault&&ev.preventDefault();dead=new Error('worker');for(const q of pend.values())q.no(dead);pend.clear();w.terminate()};
+    // 워커가 막힌 환경이면 화면 쪽에서 실행
+    let fell=null;const fb=()=>fell||(fell=page());
+    eng={load:p=>viaW.load(p).catch(e=>{if(e===dead)return fb().load(p);throw e}),synth:a=>(fell?fell.synth(a):viaW.synth(a).catch(e=>{if(e===dead)return fb().synth(a);throw e}))};
+  }catch(e){eng=page()}
+  return eng;
+}
+let vSid=0,vBusy=false,vStop=false;
+const VLABEL=i=>'목소리 '+(i+1);
+function drawVoices(){$('voices').innerHTML=Array.from({length:10},(_,i)=>`<button data-v="${i}" class="${i===vSid?'on':''}" aria-pressed="${i===vSid}">${i+1}</button>`).join('')}
+drawVoices();
+$('voices').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;vSid=+b.dataset.v;drawVoices();save();tryVoice()};
+$('vSpeed').oninput=()=>{$('vSpeedV').textContent=(+$('vSpeed').value).toFixed(2).replace(/0$/,'')+'배';save()};
+async function ready(){
+  const t0=Date.now();
+  await engine().load(p=>{$('vProg').style.width=(p*100)+'%';$('vStat').textContent=`음성 엔진 내려받는 중… ${Math.round(p*100)}% (처음 한 번만)`});
+  $('vProg').style.width='0';
+}
+function wav(samples,rate){const n=samples.length,b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,samples[i]))*32767,true);return new Blob([b],{type:'audio/wav'})}
+let playing=null;
+function playBuf(buf){try{playing&&playing.stop()}catch(e){}const ac=actx();ac.resume();const n=ac.createBufferSource();n.buffer=buf;n.connect(ac.destination);n.start();playing=n}
+async function tryVoice(){
+  if(vBusy)return;vBusy=true;$('btnVTry').disabled=true;
+  try{await ready();$('vStat').textContent=VLABEL(vSid)+' 만드는 중…';
+    const a=await engine().synth({text:$('vSample').value.trim()||'안녕하세요.',sid:vSid,speed:+$('vSpeed').value});
+    const ac=actx(),buf=ac.createBuffer(1,a.samples.length,a.rate);buf.copyToChannel(a.samples,0);playBuf(buf);
+    $('vStat').textContent=VLABEL(vSid)+' 재생 중. 마음에 들면 "전체 나레이션 만들기"를 누르세요.';
+  }catch(e){voiceErr(e)}
+  vBusy=false;$('btnVTry').disabled=false;
+}
+function voiceErr(e){$('vProg').style.width='0';$('vStat').textContent='AI 음성을 만들 수 없어요: '+(e&&e.message||e)+' — 녹음하거나 음성 파일을 넣어주세요.'}
+$('btnVTry').onclick=tryVoice;
+$('btnVAll').onclick=()=>{const over=$('vOver').checked;const idx=scenes.map((s,i)=>i).filter(i=>over||!scenes[i].aud);if(!scenes.length)return $('vStat').textContent='장면이 없어요. 2단계에서 장면으로 나누세요.';if(!idx.length)return $('vStat').textContent='모든 장면에 이미 음성이 있어요. 다시 만들려면 아래 체크를 켜세요.';narrate(idx)};
+$('btnVStop').onclick=()=>vStop=true;
+async function narrate(idx,btn){
+  if(vBusy)return;vBusy=true;vStop=false;$('btnVAll').disabled=$('btnVTry').disabled=true;$('btnVStop').classList.remove('hide');if(btn)btn.disabled=true;
+  let wl=null;try{wl=await navigator.wakeLock.request('screen')}catch(e){}
+  try{await ready();const sp=+$('vSpeed').value,GAP=0.25;
+    for(let k=0;k<idx.length&&!vStop;k++){const s=scenes[idx[k]];if(!s)continue;
+      const ss=sentences(s.text),parts=[],subT=[];let rate=44100,len=0;
+      for(let j=0;j<ss.length&&!vStop;j++){
+        $('vStat').textContent=`장면 ${idx[k]+1} 만드는 중 (${k+1}/${idx.length}) · 문장 ${j+1}/${ss.length}`;
+        $('vProg').style.width=((k+j/ss.length)/idx.length*100)+'%';
+        const a=await engine().synth({text:ss[j],sid:vSid,speed:sp});rate=a.rate;parts.push(a.samples);len+=a.samples.length;
+        subT.push({text:ss[j],d:a.samples.length/a.rate,gap:j<ss.length-1?GAP:0});
+      }
+      if(vStop)break;
+      const g=Math.round(GAP*rate),all=new Float32Array(len+g*(parts.length-1));let o=0;parts.forEach((p,j)=>{all.set(p,o);o+=p.length+(j<parts.length-1?g:0)});
+      await setAud(s,wav(all,rate),subT);renderScenes();save();
+    }
+    $('vProg').style.width=vStop?'0':'100%';$('vStat').textContent=vStop?'멈췄어요. 만든 장면까지는 저장됐어요.':`완료! ${VLABEL(vSid)}로 ${idx.length}개 장면 나레이션을 넣었어요. 4단계에서 영상을 만드세요.`;
+  }catch(e){voiceErr(e)}
+  if(wl)wl.release().catch(()=>{});
+  vBusy=false;$('btnVAll').disabled=$('btnVTry').disabled=false;$('btnVStop').classList.add('hide');if(btn)btn.disabled=false;
+}
 
 /* ---------- 마이크 녹음(허용되는 곳에서만) ---------- */
 let micOK=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder),recNow=null;
@@ -347,7 +485,9 @@ async function record(i,b){
 /* ---------- 그리기 ---------- */
 const cv=$('cv'),cx=cv.getContext('2d');
 function sentences(t){return t.replace(/\s+/g,' ').match(/[^.!?。…]+[.!?。…]*\s*/g)?.map(x=>x.trim()).filter(Boolean)||[t]}
-function timeline(){let t=0;return scenes.map(s=>{const d=dur(s),ss=sentences(s.text),L=ss.reduce((a,x)=>a+x.length,0)||1;let u=t;const subs=ss.map(x=>{const dd=(d-0.4>0?d-0.4:d)*x.length/L;const o={t0:u,t1:u+dd,text:x};u+=dd;return o});const o={s,t0:t,t1:t+d,subs};t+=d;return o})}
+function timeline(){let t=0;return scenes.map(s=>{const d=dur(s);
+  if(s.subT&&s.subText===s.text&&s.audBuf){let u=t;const subs=s.subT.map(x=>{const o={t0:u,t1:u+x.d,text:x.text};u+=x.d+x.gap;return o});const o={s,t0:t,t1:t+d,subs};t+=d;return o}
+  const ss=sentences(s.text),L=ss.reduce((a,x)=>a+x.length,0)||1;let u=t;const subs=ss.map(x=>{const dd=(d-0.4>0?d-0.4:d)*x.length/L;const o={t0:u,t1:u+dd,text:x};u+=dd;return o});const o={s,t0:t,t1:t+d,subs};t+=d;return o})}
 function wrap(text,maxW){const out=[];let line='';for(const ch of text){const tryL=line+ch;if(cx.measureText(tryL).width>maxW&&line){const sp=line.lastIndexOf(' ');if(sp>line.length*0.5){out.push(line.slice(0,sp));line=line.slice(sp+1)+ch}else{out.push(line);line=ch}}else line=tryL}if(line)out.push(line);return out}
 function drawImg(im,p,idx,alpha){
   const W=cv.width,H=cv.height;if(!im){cx.fillStyle='#111';cx.fillRect(0,0,W,H);return}
@@ -429,6 +569,7 @@ $('btnSrt').onclick=()=>saveFile(new Blob([srt()],{type:'text/plain'}),name()+'.
 
 /* ---------- 불러오기 ---------- */
 (async()=>{
+  const vv=await get('voice');if(vv){vSid=vv.sid|0;$('vSpeed').value=vv.speed||1;$('vSpeedV').textContent=(+$('vSpeed').value).toFixed(2).replace(/0$/,'')+'배';drawVoices()}
   const f=await get('form');if(f)Object.entries(f).forEach(([k,v])=>{if($(k)&&v!=null)$(k).value=v});
   const ss=await get('scenes');
   if(ss&&ss.length){scenes=ss;for(const s of scenes){if(s.img)try{s.url=URL.createObjectURL(s.img);s.imgEl=await loadImg(s.url)}catch(e){}if(s.aud)try{s.audBuf=await actx().decodeAudioData(await s.aud.arrayBuffer())}catch(e){}}}
