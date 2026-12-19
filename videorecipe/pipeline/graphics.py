@@ -156,14 +156,15 @@ def fit(d, text, size, max_w, floor=28):
 def summary(o):
     img = blank(opaque=True); d = ImageDraw.Draw(img)
     d.text((240, 180), o["title"], font=font(80), fill=GOLD)
-    y = 360
+    many = len(o["items"]) > 3  # keep the last item clear of the subtitle band
+    y, step = (320, 135) if many else (360, 170)
     f = min((fit(d, it, 68, W - 380 - 120) for it in o["items"]), key=lambda x: x.size)
     for i, item in enumerate(o["items"], 1):
         d.ellipse([240, y + 4, 330, y + 94], fill=GOLD)
         n = str(i)
         d.text((285 - text_w(d, n, font(56)) / 2, y + 12), n, font=font(56), fill=NAVY)
         d.text((380, y + 10 + (68 - f.size) // 2), item, font=f, fill=WHITE)
-        y += 170
+        y += step
     return img
 
 
