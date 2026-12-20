@@ -1,0 +1,1148 @@
+{
+ "title": "새출발기금 채무조정 신청 23만 명·채무액 37조 원",
+ "channel": "오늘의뉴스",
+ "aspect": "16:9",
+ "note": "para = 원고(script_friendly.txt) 문단 번호. 수치: 캠코·신복위 11월 말 기준(2026.12.18 발표).",
+ "thumbnails": [
+  {
+   "name": "A",
+   "bg": "s02.jpg",
+   "tag": "오늘의뉴스 · 새출발기금",
+   "lines": [
+    [
+     "채무조정 신청",
+     "white"
+    ],
+    [
+     "23만 명 · 37조",
+     "gold"
+    ],
+    [
+     "나도 신청할 수 있을까?",
+     "white"
+    ]
+   ],
+   "arrow": true
+  },
+  {
+   "name": "B",
+   "bg": "s26.jpg",
+   "tag": "현행 마감 12월 31일",
+   "lines": [
+    [
+     "빚 원금",
+     "white"
+    ],
+    [
+     "평균 74% 감면",
+     "gold"
+    ],
+    [
+     "새출발기금 총정리",
+     "white"
+    ]
+   ],
+   "arrow": false
+  }
+ ],
+ "shots": [
+  {
+   "id": "s01",
+   "section": "1. 오프닝",
+   "para": 1,
+   "duration_sec": 10,
+   "image_prompt": "korea street shops",
+   "motion": "zoom_out",
+   "overlay": {
+    "type": "lower_third",
+    "text": "오늘의뉴스 · 새출발기금 채무조정"
+   },
+   "stock_query": "korea street shops"
+  },
+  {
+   "id": "s02",
+   "section": "1. 오프닝",
+   "para": 2,
+   "duration_sec": 10,
+   "image_prompt": "stress bills desk",
+   "motion": "pan_left",
+   "overlay": {
+    "type": "card",
+    "value": "37조 원 육박",
+    "label": "신청 채무액 36조 6,508억 원 · 11월 말"
+   },
+   "stock_query": "stress bills desk"
+  },
+  {
+   "id": "s03",
+   "section": "1. 오프닝",
+   "para": 3,
+   "duration_sec": 10,
+   "image_prompt": "restaurant kitchen chef",
+   "motion": "zoom_in",
+   "overlay": {
+    "type": "card",
+    "value": "1억 5,800만 원",
+    "label": "1인당 평균 신청 채무액"
+   },
+   "stock_query": "restaurant kitchen chef"
+  },
+  {
+   "id": "s04",
+   "section": "2. 숫자로 본 현황",
+   "para": 4,
+   "duration_sec": 10,
+   "image_prompt": "seoul office building",
+   "motion": "pan_right",
+   "overlay": {
+    "type": "lower_third",
+    "text": "캠코 · 신용회복위원회 발표 (11월 말 기준)"
+   },
+   "stock_query": "seoul office building"
+  },
+  {
+   "id": "s05",
+   "section": "2. 숫자로 본 현황",
+   "para": 5,
+   "duration_sec": 10,
+   "image_prompt": null,
+   "motion": "none",
+   "overlay": {
+    "type": "summary",
+    "title": "11월 말 누적 현황",
+    "items": [
+     "신청자 23만 2,155명",
+     "신청 채무액 36조 6,508억 원",
+     "1인당 평균 약 1억 5,800만 원"
+    ]
+   }
+  },
+  {
+   "id": "s06",
+   "section": "2. 숫자로 본 현황",
+   "para": 6,
+   "duration_sec": 10,
+   "image_prompt": "calendar pages",
+   "motion": "pan_left",
+   "overlay": {
+    "type": "card",
+    "value": "2022.10~",
+    "label": "출범 후 4년 남짓 쌓인 누적 숫자"
+   },
+   "stock_query": "calendar pages"
+  },
+  {
+   "id": "s07",
+   "section": "2. 숫자로 본 현황",
+   "para": 7,
+   "duration_sec": 10,
+   "image_prompt": "calculator coins",
+   "motion": "zoom_in",
+   "overlay": {
+    "type": "card",
+    "value": "+5,729명",
+    "label": "한 달 새 신청자 증가 · 채무액 +9,173억 원"
+   },
+   "stock_query": "calculator coins"
+  },
+  {
+   "id": "s08",
+   "section": "2. 숫자로 본 현황",
+   "para": 8,
+   "duration_sec": 10,
+   "image_prompt": null,
+   "motion": "none",
+   "overlay": {
+    "type": "bars",
+    "title": "새출발기금 누적 신청자",
+    "unit": "만 명",
+    "items": [
+     {
+      "label": "9월 말",
+      "value": 22.116,
+      "text": "22만 1,160"
+     },
+     {
+      "label": "10월 말",
+      "value": 22.6426,
+      "text": "22만 6,426"
+     },
+     {
+      "label": "11월 말",
+      "value": 23.2155,
+      "text": "23만 2,155"
+     }
+    ],
+    "note": "매달 5천 명+"
+   }
+  },
+  {
+   "id": "s09",
+   "section": "2. 숫자로 본 현황",
+   "para": 9,
+   "duration_sec": 10,
+   "image_prompt": "closed store sign",
+   "motion": "zoom_out",
+   "overlay": {
+    "type": "lower_third",
+    "text": "매달 5천 명 넘게 새로 신청"
+   },
+   "stock_query": "closed store sign"
+  },
+  {
+   "id": "s10",
+   "section": "2. 숫자로 본 현황",
+   "para": 10,
+   "duration_sec": 10,
+   "image_prompt": null,
+   "motion": "none",
+   "overlay": {
+    "type": "calc",
+    "lines": [
+     "알아 두세요",
+     "신청 단계 숫자는",
+     "약정 때 확정돼요"
+    ],
+    "note": "앞으로 조금씩 달라질 수 있음"
+   }
+  },
+  {
+   "id": "s11",
+   "section": "2. 숫자로 본 현황",
+   "para": 11,
+   "duration_sec": 10,
+   "image_prompt": "handshake business",
+   "motion": "zoom_in",
+   "overlay": {
+    "type": "card",
+    "value": "+6,167명",
+    "label": "한 달 새 약정 체결 증가 · 원금 +6,524억 원"
+   },
+   "stock_query": "handshake business"
+  },
+  {
+   "id": "s12",
+   "section": "3. 새출발기금이란",
+   "para": 12,
+   "duration_sec": 10,
+   "image_prompt": "small shop owner",
+   "motion": "pan_right",
+   "overlay": {
+    "type": "card",
+    "value": "2022.10 출범",
+    "label": "자영업자 · 소상공인 전용 채무조정"
+   },
+   "stock_query": "small shop owner"
+  },
+  {
+   "id": "s13",
+   "section": "3. 새출발기금이란",
+   "para": 13,
+   "duration_sec": 10,
+   "image_prompt": "shop owner counter",
+   "motion": "zoom_out",
+   "overlay": {
+    "type": "chips",
+    "items": [
+     "상환기간 연장",
+     "금리 인하",
+     "원금 감면"
+    ]
+   },
+   "stock_query": "shop owner counter"
+  },
+  {
+   "id": "s14",
+   "section": "3. 새출발기금이란",
+   "para": 14,
+   "duration_sec": 10,
+   "image_prompt": null,
+   "motion": "none",
+   "overlay": {
+    "type": "table",
+    "title": "새출발기금 두 가지 방식",
+    "columns": [
+     "",
+     "매입형",
+     "중개형"
+    ],
+    "rows": [
+     [
+      "누가",
+      "새출발기금 (캠코)",
+      "신용회복위원회"
+     ],
+     [
+      "어떻게",
+      "빚을 사들여 직접 조정",
+      "금융회사와 조건 조율"
+     ],
+     [
+      "주 대상",
+      "90일+ 연체 부실차주",
+      "부실우려차주 · 담보대출"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "s15",
+   "section": "3. 새출발기금이란",
+   "para": 15,
+   "duration_sec": 10,
+   "image_prompt": "bank counter",
+   "motion": "zoom_in",
+   "overlay": {
+    "type": "lower_third",
+    "text": "매입형 · 90일 넘게 연체한 부실차주"
+   },
+   "stock_query": "bank counter"
+  },
+  {
+   "id": "s16",
+   "section": "3. 새출발기금이란",
+   "para": 16,
+   "duration_sec": 10,
+   "image_prompt": "business meeting consultation",
+   "motion": "pan_right",
+   "overlay": {
+    "type": "lower_third",
+    "text": "중개형 · 신용회복위원회가 중개"
+   },
+   "stock_query": "business meeting consultation"
+  },
+  {
+   "id": "s17",
+   "section": "3. 새출발기금이란",
+   "para": 17,
+   "duration_sec": 10,
+   "image_prompt": "coffee shop counter",
+   "motion": "zoom_out",
+   "overlay": {
+    "type": "lower_third",
+    "text": "중개형 · 부실우려차주와 담보대출"
+   },
+   "stock_query": "coffee shop counter"
+  },
+  {
+   "id": "s18",
+   "section": "3. 새출발기금이란",
+   "para": 18,
+   "duration_sec": 10,
+   "image_prompt": null,
+   "motion": "none",
+   "overlay": {
+    "type": "summary",
+    "title": "한 줄 정리",
+    "items": [
+     "빚을 사서 깎아 주면 → 매입형",
+     "사이에서 조건을 바꿔 주면 → 중개형"
+    ]
+   }
+  },
+  {
+   "id": "s19",
+   "section": "3. 새출발기금이란",
+   "para": 19,
+   "duration_sec": 10,
+   "image_prompt": "piggy bank coins",
+   "motion": "zoom_in",
+   "overlay": {
+    "type": "card",
+    "value": "최대 80%",
+    "label": "부실차주 원금 감면 (보유 재산 반영)"
+   },
+   "stock_query": "piggy bank coins"
+  },
+  {
+   "id": "s20",
+   "section": "3. 새출발기금이란",
+   "para": 20,
+   "duration_sec": 10,
+   "image_prompt": "elderly hands",
+   "motion": "pan_right",
+   "overlay": {
+    "type": "card",
+    "value": "최대 90%",
+    "label": "취약계층 순부채 감면"
+   },
+   "stock_query": "elderly hands"
+  },
+  {
+   "id": "s21",
+   "section": "3. 새출발기금이란",
+   "para": 21,
+   "duration_sec": 10,
+   "image_prompt": null,
+   "motion": "none",
+   "overlay": {
+    "type": "table",
+    "title": "갚는 기간",
+    "columns": [
+     "",
+     "거치기간",
+     "분할상환"
+    ],
+    "rows": [
+     [
+      "일반 대출",
+      "최대 1년",
+      "최대 10년"
+     ],
+     [
+      "부동산 담보대출",
+      "최대 3년",
+      "최대 20년"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "s22",
+   "section": "3. 새출발기금이란",
+   "para": 22,
+   "duration_sec": 10,
+   "image_prompt": null,
+   "motion": "none",
+   "overlay": {
+    "type": "calc",
+    "lines": [
+     "부실우려차주 금리",
+     "연체 30일 전: 9%로 낮춤",
+     "30일 후: 연 3.9~4.7%"
+    ],
+    "note": "9% 넘는 금리 기준 · 상환 기간에 따라 다름"
+   }
+  },
+  {
+   "id": "s23",
+   "section": "4. 지금까지의 성과",
+   "para": 23,
+   "duration_sec": 10,
+   "image_prompt": "signing contract",
+   "motion": "zoom_in",
+   "overlay": {
+    "type": "card",
+    "value": "16만 7,570명",
+    "label": "약정 체결 · 원금 15조 6,007억 원"
+   },
+   "stock_query": "signing contract"
+  },
+  {
+   "id": "s24",
+   "section": "4. 지금까지의 성과",
+   "para": 24,
+   "duration_sec": 10,
+   "image_prompt": null,
+   "motion": "none",
+   "overlay": {
+    "type": "bars",
+    "title": "신청자 대비 약정 비율",
+    "unit": "%",
+    "items": [
+     {
+      "label": "10월 말",
+      "value": 71.3,
+      "text": "71.3%"
+     },
+     {
+      "label": "11월 말",
+      "value": 72.2,
+      "text": "72.2%"
+     }
+    ],
+    "note": "+0.9%p"
+   }
+  },
+  {
+   "id": "s25",
+   "section": "4. 지금까지의 성과",
+   "para": 25,
+   "duration_sec": 10,
+   "image_prompt": "waiting room chairs",
+   "motion": "zoom_out",
+   "overlay": {
+    "type": "lower_third",
+    "text": "매입형은 신청부터 약정까지 보통 3~4개월"
+   },
+   "stock_query": "waiting room chairs"
+  },
+  {
+   "id": "s26",
+   "section": "4. 지금까지의 성과",
+   "para": 26,
+   "duration_sec": 10,
+   "image_prompt": "coins stack",
+   "motion": "pan_left",
+   "overlay": {
+    "type": "card",
+    "value": "평균 74%",
+    "label": "매입형 원금 감면율 · 8만 6,087명"
+   },
+   "stock_query": "coins stack"
+  },
+  {
+   "id": "s27",
+   "section": "4. 지금까지의 성과",
+   "para": 27,
+   "duration_sec": 10,
+   "image_prompt": null,
+   "motion": "none",
+   "overlay": {
+    "type": "calc",
+    "lines": [
+     "원금 1억 원이라면",
+     "74% 감면: 7,400만 원↓",
+     "갚을 돈 약 2,600만 원"
+    ],
+    "note": "평균 기준 예시 · 실제는 재산·소득에 따라 다름"
+   }
+  },
+  {
+   "id": "s28",
+   "section": "4. 지금까지의 성과",
+   "para": 28,
+   "duration_sec": 10,
+   "image_prompt": "bank building",
+   "motion": "pan_right",
+   "overlay": {
+    "type": "card",
+    "value": "-5.6%p",
+    "label": "중개형 평균 이자율 인하 · 8만 1,483명"
+   },
+   "stock_query": "bank building"
+  },
+  {
+   "id": "s29",
+   "section": "4. 지금까지의 성과",
+   "para": 29,
+   "duration_sec": 10,
+   "image_prompt": null,
+   "motion": "none",
+   "overlay": {
+    "type": "calc",
+    "lines": [
+     "연 12% 대출이라면",
+     "5.6%p 인하 → 연 6.4%",
+     "매달 이자 거의 절반"
+    ],
+    "note": "설명용 예시"
+   }
+  },
+  {
+   "id": "s30",
+   "section": "5. 걸림돌: 금융사 부동의",
+   "para": 30,
+   "duration_sec": 10,
+   "image_prompt": "closed door",
+   "motion": "pan_left",
+   "overlay": {
+    "type": "lower_third",
+    "text": "걸림돌 · 금융회사의 동의"
+   },
+   "stock_query": "closed door"
+  },
+  {
+   "id": "s31",
+   "section": "5. 걸림돌: 금융사 부동의",
+   "para": 31,
+   "duration_sec": 10,
+   "image_prompt": "credit cards",
+   "motion": "zoom_in",
+   "overlay": {
+    "type": "card",
+    "value": "68.1%",
+    "label": "중개형 부동의 계좌 · 72만 4,448개 중 49만 3,135개"
+   },
+   "stock_query": "credit cards"
+  },
+  {
+   "id": "s32",
+   "section": "5. 걸림돌: 금융사 부동의",
+   "para": 32,
+   "duration_sec": 10,
+   "image_prompt": null,
+   "motion": "none",
+   "overlay": {
+    "type": "calc",
+    "lines": [
+     "10계좌 중 7계좌 거절",
+     "금액 기준 66.4%",
+     "9조 1,576억 중 6조 798억"
+    ]
+   }
+  },
+  {
+   "id": "s33",
+   "section": "5. 걸림돌: 금융사 부동의",
+   "para": 33,
+   "duration_sec": 10,
+   "image_prompt": null,
+   "motion": "none",
+   "overlay": {
+    "type": "bars",
+    "title": "업권별 부동의율",
+    "unit": "%",
+    "items": [
+     {
+      "label": "보험",
+      "value": 4.4,
+      "text": "4.4"
+     },
+     {
+      "label": "상호금융",
+      "value": 22.1,
+      "text": "22.1"
+     },
+     {
+      "label": "저축은행",
+      "value": 65.0,
+      "text": "65.0"
+     },
+     {
+      "label": "은행",
+      "value": 66.7,
+      "text": "66.7"
+     },
+     {
+      "label": "여신금융",
+      "value": 83.3,
+      "text": "83.3"
+     }
+    ],
+    "note": "2022.10~2026.11"
+   }
+  },
+  {
+   "id": "s34",
+   "section": "5. 걸림돌: 금융사 부동의",
+   "para": 34,
+   "duration_sec": 10,
+   "image_prompt": "insurance documents",
+   "motion": "pan_left",
+   "overlay": {
+    "type": "lower_third",
+    "text": "상호금융 22.1% · 보험 4.4%"
+   },
+   "stock_query": "insurance documents"
+  },
+  {
+   "id": "s35",
+   "section": "5. 걸림돌: 금융사 부동의",
+   "para": 35,
+   "duration_sec": 10,
+   "image_prompt": "sunrise city",
+   "motion": "zoom_in",
+   "overlay": {
+    "type": "lower_third",
+    "text": "부동의 땐 새출발기금이 채권을 사들여 조정"
+   },
+   "stock_query": "sunrise city"
+  },
+  {
+   "id": "s36",
+   "section": "6. 누가, 어떻게 신청하나",
+   "para": 36,
+   "duration_sec": 10,
+   "image_prompt": "woman laptop thinking",
+   "motion": "pan_right",
+   "overlay": {
+    "type": "chips",
+    "items": [
+     "사업 기간",
+     "연체 상태",
+     "대출 종류"
+    ]
+   },
+   "stock_query": "woman laptop thinking"
+  },
+  {
+   "id": "s37",
+   "section": "6. 누가, 어떻게 신청하나",
+   "para": 37,
+   "duration_sec": 10,
+   "image_prompt": "shop open sign",
+   "motion": "zoom_out",
+   "overlay": {
+    "type": "card",
+    "value": "2020.4 ~ 2025.6",
+    "label": "이 기간 사업한 개인사업자 · 법인 소상공인"
+   },
+   "stock_query": "shop open sign"
+  },
+  {
+   "id": "s38",
+   "section": "6. 누가, 어떻게 신청하나",
+   "para": 38,
+   "duration_sec": 10,
+   "image_prompt": null,
+   "motion": "none",
+   "overlay": {
+    "type": "table",
+    "title": "연체 상태로 나뉘는 대상",
+    "columns": [
+     "",
+     "부실차주",
+     "부실우려차주"
+    ],
+    "rows": [
+     [
+      "연체",
+      "90일 이상",
+      "90일 미만 · 연체 우려"
+     ],
+     [
+      "지원",
+      "원금 감면 + 금리·기간",
+      "금리 · 기간 조정"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "s39",
+   "section": "6. 누가, 어떻게 신청하나",
+   "para": 39,
+   "duration_sec": 10,
+   "image_prompt": "loan documents",
+   "motion": "zoom_in",
+   "overlay": {
+    "type": "card",
+    "value": "15억 원",
+    "label": "한도 · 담보 10억 + 무담보 5억"
+   },
+   "stock_query": "loan documents"
+  },
+  {
+   "id": "s40",
+   "section": "6. 누가, 어떻게 신청하나",
+   "para": 40,
+   "duration_sec": 10,
+   "image_prompt": null,
+   "motion": "none",
+   "overlay": {
+    "type": "flow",
+    "title": "어디에 신청하나요?",
+    "question": "연체가 90일을 넘었나요?",
+    "branches": [
+     {
+      "label": "예 · 부실차주",
+      "items": [
+       [
+        "신용 · 보증대출",
+        "새출발기금 누리집 · 캠코"
+       ],
+       [
+        "담보대출",
+        "신용회복위원회"
+       ]
+      ]
+     },
+     {
+      "label": "아니오 · 부실우려차주",
+      "items": [
+       [
+        "모든 대출",
+        "신용회복위원회 상담 예약"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "s41",
+   "section": "6. 누가, 어떻게 신청하나",
+   "para": 41,
+   "duration_sec": 10,
+   "image_prompt": "phone call",
+   "motion": "zoom_out",
+   "overlay": {
+    "type": "card",
+    "value": "1375",
+    "label": "신용회복위원회 대표번호"
+   },
+   "stock_query": "phone call"
+  },
+  {
+   "id": "s42",
+   "section": "6. 누가, 어떻게 신청하나",
+   "para": 42,
+   "duration_sec": 10,
+   "image_prompt": null,
+   "motion": "none",
+   "overlay": {
+    "type": "summary",
+    "title": "온라인 신청 순서",
+    "items": [
+     "본인 인증 · 정보 제공 동의",
+     "신청 자격 확인",
+     "채무 내역 조회 · 추가 정보",
+     "접수 완료"
+    ]
+   }
+  },
+  {
+   "id": "s43",
+   "section": "6. 누가, 어떻게 신청하나",
+   "para": 43,
+   "duration_sec": 10,
+   "image_prompt": null,
+   "motion": "none",
+   "overlay": {
+    "type": "summary",
+    "title": "미리 챙길 서류",
+    "items": [
+     "신분증",
+     "휴 · 폐업 증명서",
+     "소득 · 재산 확인 서류"
+    ]
+   }
+  },
+  {
+   "id": "s44",
+   "section": "6. 누가, 어떻게 신청하나",
+   "para": 44,
+   "duration_sec": 10,
+   "image_prompt": null,
+   "motion": "none",
+   "overlay": {
+    "type": "calc",
+    "lines": [
+     "이럴 땐 어려워요",
+     "6개월 내 새 대출이 많을 때",
+     "개인회생·파산 등 이용 중"
+    ]
+   }
+  },
+  {
+   "id": "s45",
+   "section": "6. 누가, 어떻게 신청하나",
+   "para": 45,
+   "duration_sec": 10,
+   "image_prompt": "office desk",
+   "motion": "zoom_out",
+   "overlay": {
+    "type": "lower_third",
+    "text": "제외 업종 · 부동산 임대업 · 법무 · 회계 · 세무 등"
+   },
+   "stock_query": "office desk"
+  },
+  {
+   "id": "s46",
+   "section": "6. 누가, 어떻게 신청하나",
+   "para": 46,
+   "duration_sec": 10,
+   "image_prompt": "phone table",
+   "motion": "pan_left",
+   "overlay": {
+    "type": "card",
+    "value": "다음 날부터",
+    "label": "추심 · 강제집행 중단"
+   },
+   "stock_query": "phone table"
+  },
+  {
+   "id": "s47",
+   "section": "6. 누가, 어떻게 신청하나",
+   "para": 47,
+   "duration_sec": 10,
+   "image_prompt": "calendar",
+   "motion": "zoom_in",
+   "overlay": {
+    "type": "card",
+    "value": "12월 31일",
+    "label": "현재 안내된 신청 마감"
+   },
+   "stock_query": "calendar"
+  },
+  {
+   "id": "s48",
+   "section": "6. 누가, 어떻게 신청하나",
+   "para": 48,
+   "duration_sec": 10,
+   "image_prompt": null,
+   "motion": "none",
+   "overlay": {
+    "type": "table",
+    "title": "연장 계획 (12월 3일 금융위 발표)",
+    "columns": [
+     "",
+     "현재 안내",
+     "계획"
+    ],
+    "rows": [
+     [
+      "신청 기간",
+      "2026년 12월 31일까지",
+      "2027년 말까지"
+     ],
+     [
+      "사업 기간",
+      "2025년 6월까지",
+      "2026년 6월까지"
+     ],
+     [
+      "시행일",
+      "-",
+      "아직 미공지"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "s49",
+   "section": "6. 누가, 어떻게 신청하나",
+   "para": 49,
+   "duration_sec": 10,
+   "image_prompt": "office consultation",
+   "motion": "zoom_out",
+   "overlay": {
+    "type": "lower_third",
+    "text": "조건에 맞으면 12월 31일 전에 상담부터"
+   },
+   "stock_query": "office consultation"
+  },
+  {
+   "id": "s50",
+   "section": "7. 가상 사례",
+   "para": 50,
+   "duration_sec": 10,
+   "image_prompt": "notebook pen",
+   "motion": "pan_left",
+   "overlay": {
+    "type": "lower_third",
+    "text": "가상 사례 · 실제 인물이 아니에요"
+   },
+   "stock_query": "notebook pen"
+  },
+  {
+   "id": "s51",
+   "section": "7. 가상 사례",
+   "para": 51,
+   "duration_sec": 10,
+   "image_prompt": "tteokbokki",
+   "motion": "zoom_in",
+   "overlay": {
+    "type": "card",
+    "value": "8,000만 원",
+    "label": "가상 사례 ① 분식집 김 사장님 · 넉 달 연체"
+   },
+   "stock_query": "tteokbokki"
+  },
+  {
+   "id": "s52",
+   "section": "7. 가상 사례",
+   "para": 52,
+   "duration_sec": 10,
+   "image_prompt": null,
+   "motion": "none",
+   "overlay": {
+    "type": "calc",
+    "lines": [
+     "김 사장님 → 부실차주",
+     "누리집에서 매입형 신청",
+     "일부 감면 · 최대 10년 분할"
+    ],
+    "note": "가상 사례"
+   }
+  },
+  {
+   "id": "s53",
+   "section": "7. 가상 사례",
+   "para": 53,
+   "duration_sec": 10,
+   "image_prompt": "paper documents",
+   "motion": "zoom_out",
+   "overlay": {
+    "type": "lower_third",
+    "text": "매입형은 빚을 골라 조정할 수 없어요"
+   },
+   "stock_query": "paper documents"
+  },
+  {
+   "id": "s54",
+   "section": "7. 가상 사례",
+   "para": 54,
+   "duration_sec": 10,
+   "image_prompt": "coffee cafe",
+   "motion": "pan_left",
+   "overlay": {
+    "type": "card",
+    "value": "5,000만 원 · 연 9%",
+    "label": "가상 사례 ② 카페 박 사장님 · 연체 전"
+   },
+   "stock_query": "coffee cafe"
+  },
+  {
+   "id": "s55",
+   "section": "7. 가상 사례",
+   "para": 55,
+   "duration_sec": 10,
+   "image_prompt": null,
+   "motion": "none",
+   "overlay": {
+    "type": "calc",
+    "lines": [
+     "박 사장님 → 부실우려차주",
+     "신복위 중개형 상담",
+     "동의 시 금리↓ 기간↑"
+    ],
+    "note": "가상 사례"
+   }
+  },
+  {
+   "id": "s56",
+   "section": "7. 가상 사례",
+   "para": 56,
+   "duration_sec": 10,
+   "image_prompt": "helping hand",
+   "motion": "pan_right",
+   "overlay": {
+    "type": "lower_third",
+    "text": "핵심 · 연체가 길어지기 전에 상담"
+   },
+   "stock_query": "helping hand"
+  },
+  {
+   "id": "s57",
+   "section": "8. 주의점과 마무리",
+   "para": 57,
+   "duration_sec": 10,
+   "image_prompt": "checklist",
+   "motion": "zoom_out",
+   "overlay": {
+    "type": "card",
+    "value": "단 1회",
+    "label": "새출발기금 신청은 한 번만"
+   },
+   "stock_query": "checklist"
+  },
+  {
+   "id": "s58",
+   "section": "8. 주의점과 마무리",
+   "para": 58,
+   "duration_sec": 10,
+   "image_prompt": "calendar desk",
+   "motion": "pan_left",
+   "overlay": {
+    "type": "card",
+    "value": "다음 달 15일",
+    "label": "신청 취소 기한 · 취소 후 재신청 제한 확인"
+   },
+   "stock_query": "calendar desk"
+  },
+  {
+   "id": "s59",
+   "section": "8. 주의점과 마무리",
+   "para": 59,
+   "duration_sec": 10,
+   "image_prompt": "road path",
+   "motion": "zoom_in",
+   "overlay": {
+    "type": "card",
+    "value": "1년",
+    "label": "성실 상환 시 공공정보 해제"
+   },
+   "stock_query": "road path"
+  },
+  {
+   "id": "s60",
+   "section": "8. 주의점과 마무리",
+   "para": 60,
+   "duration_sec": 10,
+   "image_prompt": "house keys",
+   "motion": "pan_right",
+   "overlay": {
+    "type": "lower_third",
+    "text": "재산을 숨기면 약정이 해지될 수 있어요"
+   },
+   "stock_query": "house keys"
+  },
+  {
+   "id": "s61",
+   "section": "8. 주의점과 마무리",
+   "para": 61,
+   "duration_sec": 10,
+   "image_prompt": "seoul cityscape",
+   "motion": "zoom_out",
+   "overlay": {
+    "type": "card",
+    "value": "5,000억 원",
+    "label": "코로나 장기연체채권 특별 채무조정 · 별도 제도"
+   },
+   "stock_query": "seoul cityscape"
+  },
+  {
+   "id": "s62",
+   "section": "8. 주의점과 마무리",
+   "para": 62,
+   "duration_sec": 10,
+   "image_prompt": "smartphone message",
+   "motion": "pan_left",
+   "overlay": {
+    "type": "card",
+    "value": "사기 주의",
+    "label": "새출발기금은 문자·전화로 돈을 요구하지 않아요"
+   },
+   "stock_query": "smartphone message"
+  },
+  {
+   "id": "s63",
+   "section": "8. 주의점과 마무리",
+   "para": 63,
+   "duration_sec": 10,
+   "image_prompt": "phone call",
+   "motion": "zoom_in",
+   "overlay": {
+    "type": "card",
+    "value": "1660-1378",
+    "label": "새출발기금 콜센터"
+   },
+   "stock_query": "phone call"
+  },
+  {
+   "id": "s64",
+   "section": "8. 주의점과 마무리",
+   "para": 64,
+   "duration_sec": 10,
+   "image_prompt": null,
+   "motion": "none",
+   "overlay": {
+    "type": "summary",
+    "title": "오늘의 정리",
+    "items": [
+     "신청 23만 2,155명 · 36조 6,508억 원",
+     "매입형 원금 평균 74% 감면",
+     "중개형 이자 평균 5.6%p 인하",
+     "현재 마감 12월 31일"
+    ]
+   }
+  },
+  {
+   "id": "s65",
+   "section": "8. 주의점과 마무리",
+   "para": 65,
+   "duration_sec": 10,
+   "image_prompt": "city sunset",
+   "motion": "zoom_out",
+   "overlay": {
+    "type": "lower_third",
+    "text": "AI 도구로 제작 · 자료: 캠코 · 신용회복위원회"
+   },
+   "stock_query": "city sunset"
+  },
+  {
+   "id": "s66",
+   "section": "8. 주의점과 마무리",
+   "para": 66,
+   "duration_sec": 10,
+   "image_prompt": "city skyline night",
+   "motion": "pan_left",
+   "overlay": {
+    "type": "subscribe"
+   },
+   "stock_query": "city skyline night"
+  }
+ ]
+}

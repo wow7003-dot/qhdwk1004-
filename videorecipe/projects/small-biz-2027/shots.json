@@ -1,0 +1,941 @@
+{
+  "title": "2027 소상공인 정책자금·서민금융 지원",
+  "channel": "오늘의뉴스",
+  "aspect": "16:9",
+  "note": "para = 원고(script_friendly.txt) 문단 번호. 장면은 그 문단이 시작될 때 나온다.",
+  "shots": [
+    {
+      "id": "s01",
+      "section": "1. 오프닝",
+      "para": 1,
+      "duration_sec": 10,
+      "image_prompt": "market street shops",
+      "stock_query": "market street shops",
+      "motion": "pan_right",
+      "overlay": {
+        "type": "card",
+        "value": "2027",
+        "label": "소상공인·서민금융 지원 총정리"
+      }
+    },
+    {
+      "id": "s02",
+      "section": "1. 오프닝",
+      "para": 2,
+      "duration_sec": 10,
+      "image_prompt": "coins wallet money",
+      "stock_query": "coins wallet money",
+      "motion": "zoom_out",
+      "overlay": {
+        "type": "chips",
+        "items": [
+          "정책자금",
+          "서민금융",
+          "신청 방법"
+        ]
+      }
+    },
+    {
+      "id": "s03",
+      "section": "2. 무엇이 달라지나",
+      "para": 3,
+      "duration_sec": 10,
+      "image_prompt": "seoul city",
+      "stock_query": "seoul city",
+      "motion": "pan_left",
+      "overlay": {
+        "type": "card",
+        "value": "825조 원",
+        "label": "2027년 예산 · 12월 2일 국회 통과"
+      }
+    },
+    {
+      "id": "s04",
+      "section": "2. 무엇이 달라지나",
+      "para": 4,
+      "duration_sec": 10,
+      "image_prompt": null,
+      "motion": "none",
+      "overlay": {
+        "type": "bars",
+        "title": "전 부처 소상공인 예산",
+        "unit": "조 원",
+        "items": [
+          {
+            "label": "2026년",
+            "value": 6.7578,
+            "text": "6조 7,578억"
+          },
+          {
+            "label": "2027년",
+            "value": 8.5871,
+            "text": "8조 5,871억"
+          }
+        ],
+        "note": "27.1% 증가"
+      }
+    },
+    {
+      "id": "s05",
+      "section": "2. 무엇이 달라지나",
+      "para": 5,
+      "duration_sec": 10,
+      "image_prompt": "office buildings city",
+      "stock_query": "office buildings city",
+      "motion": "pan_right",
+      "overlay": {
+        "type": "card",
+        "value": "18조 2,869억",
+        "label": "중소벤처기업부 2027년 예산"
+      }
+    },
+    {
+      "id": "s06",
+      "section": "2. 무엇이 달라지나",
+      "para": 6,
+      "duration_sec": 10,
+      "image_prompt": "calculator documents finance",
+      "stock_query": "calculator documents finance",
+      "motion": "zoom_out",
+      "overlay": {
+        "type": "card",
+        "value": "9조 6,141억",
+        "label": "금융위원회 예산 · 서민생활 안정 1조 8천억"
+      }
+    },
+    {
+      "id": "s07",
+      "section": "2. 무엇이 달라지나",
+      "para": 7,
+      "duration_sec": 10,
+      "image_prompt": "balance scale",
+      "stock_query": "balance scale",
+      "motion": "pan_left",
+      "overlay": {
+        "type": "chips",
+        "items": [
+          "양극화 해소",
+          "민생 안정"
+        ]
+      }
+    },
+    {
+      "id": "s08",
+      "section": "2. 무엇이 달라지나",
+      "para": 8,
+      "duration_sec": 10,
+      "image_prompt": "open road sunrise",
+      "stock_query": "open road sunrise",
+      "motion": "zoom_in",
+      "overlay": {
+        "type": "chips",
+        "items": [
+          "사장님 운영자금",
+          "저신용 급전"
+        ]
+      }
+    },
+    {
+      "id": "s09",
+      "section": "3. 소상공인 정책자금",
+      "para": 9,
+      "duration_sec": 10,
+      "image_prompt": "cafe counter owner",
+      "stock_query": "cafe counter owner",
+      "motion": "pan_right",
+      "overlay": {
+        "type": "lower_third",
+        "text": "첫 번째 · 소상공인 정책자금"
+      }
+    },
+    {
+      "id": "s10",
+      "section": "3. 소상공인 정책자금",
+      "para": 10,
+      "duration_sec": 10,
+      "image_prompt": null,
+      "motion": "none",
+      "overlay": {
+        "type": "bars",
+        "title": "소상공인 융자 공급 규모",
+        "unit": "조 원",
+        "items": [
+          {
+            "label": "2026년",
+            "value": 3.362,
+            "text": "3조 3,620억"
+          },
+          {
+            "label": "2027년",
+            "value": 4.55,
+            "text": "4조 5,500억"
+          }
+        ],
+        "note": "1조 원 넘게 증가"
+      }
+    },
+    {
+      "id": "s11",
+      "section": "3. 소상공인 정책자금",
+      "para": 11,
+      "duration_sec": 10,
+      "image_prompt": "bank building",
+      "stock_query": "bank building",
+      "motion": "pan_left",
+      "overlay": {
+        "type": "lower_third",
+        "text": "일반경영안정자금 → 이차보전 방식 (정부안)"
+      }
+    },
+    {
+      "id": "s12",
+      "section": "3. 소상공인 정책자금",
+      "para": 11,
+      "duration_sec": 10,
+      "image_prompt": null,
+      "motion": "none",
+      "overlay": {
+        "type": "calc",
+        "lines": [
+          "이차보전이란?",
+          "은행에서 대출",
+          "이자 일부를 정부가 부담"
+        ],
+        "note": "세부 금리·한도는 2027년 공고 확인"
+      }
+    },
+    {
+      "id": "s13",
+      "section": "3. 소상공인 정책자금",
+      "para": 12,
+      "duration_sec": 10,
+      "image_prompt": null,
+      "motion": "none",
+      "overlay": {
+        "type": "table",
+        "title": "정책자금 받는 두 가지 방식",
+        "columns": [
+          "",
+          "직접대출",
+          "대리대출"
+        ],
+        "rows": [
+          [
+            "심사",
+            "소상공인시장진흥공단",
+            "보증기관 · 은행"
+          ],
+          [
+            "대출 실행",
+            "공단이 직접",
+            "은행"
+          ],
+          [
+            "순서",
+            "공단에 신청",
+            "공단 확인서 → 은행"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "s14",
+      "section": "3. 소상공인 정책자금",
+      "para": 13,
+      "duration_sec": 10,
+      "image_prompt": "checklist paper pen",
+      "stock_query": "checklist paper pen",
+      "motion": "zoom_out",
+      "overlay": {
+        "type": "lower_third",
+        "text": "공고에서 '직접 · 대리' 방식부터 확인"
+      }
+    },
+    {
+      "id": "s15",
+      "section": "3. 소상공인 정책자금",
+      "para": 14,
+      "duration_sec": 10,
+      "image_prompt": "handshake business",
+      "stock_query": "handshake business",
+      "motion": "pan_left",
+      "overlay": {
+        "type": "card",
+        "value": "3,429억 원",
+        "label": "지역신용보증재단 재보증 (2026년 1,681억)"
+      }
+    },
+    {
+      "id": "s16",
+      "section": "3. 소상공인 정책자금",
+      "para": 15,
+      "duration_sec": 10,
+      "image_prompt": "bills paperwork",
+      "stock_query": "bills paperwork",
+      "motion": "zoom_in",
+      "overlay": {
+        "type": "card",
+        "value": "7,000억 원",
+        "label": "새출발기금 · 정부안 2,000억에서 증액"
+      }
+    },
+    {
+      "id": "s17",
+      "section": "3. 소상공인 정책자금",
+      "para": 16,
+      "duration_sec": 10,
+      "image_prompt": "closed sign",
+      "stock_query": "closed sign",
+      "motion": "pan_right",
+      "overlay": {
+        "type": "lower_third",
+        "text": "희망리턴패키지 · 3,153억 원"
+      }
+    },
+    {
+      "id": "s18",
+      "section": "3. 소상공인 정책자금",
+      "para": 17,
+      "duration_sec": 10,
+      "image_prompt": "stethoscope health",
+      "stock_query": "stethoscope health",
+      "motion": "zoom_out",
+      "overlay": {
+        "type": "chips",
+        "items": [
+          "건강돌봄비 10만 원 이내",
+          "찾아가는 자영업 상담사"
+        ]
+      }
+    },
+    {
+      "id": "s19",
+      "section": "3. 소상공인 정책자금",
+      "para": 18,
+      "duration_sec": 10,
+      "image_prompt": "traditional market",
+      "stock_query": "traditional market",
+      "motion": "pan_left",
+      "overlay": {
+        "type": "card",
+        "value": "37조 6천억",
+        "label": "지역사랑·온누리상품권 발행 규모"
+      }
+    },
+    {
+      "id": "s20",
+      "section": "4. 서민금융 지원",
+      "para": 19,
+      "duration_sec": 10,
+      "image_prompt": "empty wallet",
+      "stock_query": "empty wallet",
+      "motion": "zoom_in",
+      "overlay": {
+        "type": "lower_third",
+        "text": "두 번째 · 서민금융 지원"
+      }
+    },
+    {
+      "id": "s21",
+      "section": "4. 서민금융 지원",
+      "para": 20,
+      "duration_sec": 10,
+      "image_prompt": "sunlight field",
+      "stock_query": "sunlight field",
+      "motion": "pan_right",
+      "overlay": {
+        "type": "card",
+        "value": "2조 7,800억",
+        "label": "햇살론 특례보증·유스 대출 공급"
+      }
+    },
+    {
+      "id": "s22",
+      "section": "4. 서민금융 지원",
+      "para": 21,
+      "duration_sec": 10,
+      "image_prompt": "piggy bank coins",
+      "stock_query": "piggy bank coins",
+      "motion": "zoom_out",
+      "overlay": {
+        "type": "card",
+        "value": "이자 50% 환급",
+        "label": "햇살론 특례보증 · 1년 연체 없이 성실상환 시"
+      }
+    },
+    {
+      "id": "s23",
+      "section": "4. 서민금융 지원",
+      "para": 22,
+      "duration_sec": 10,
+      "image_prompt": null,
+      "motion": "none",
+      "overlay": {
+        "type": "calc",
+        "lines": [
+          "1년 동안 낸 이자 40만 원",
+          "→ 20만 원 돌려받기"
+        ],
+        "note": "이자 페이백 예시 · 지급 방식은 시행 공고 확인"
+      }
+    },
+    {
+      "id": "s24",
+      "section": "4. 서민금융 지원",
+      "para": 23,
+      "duration_sec": 10,
+      "image_prompt": "financial growth chart",
+      "stock_query": "financial growth chart",
+      "motion": "zoom_in",
+      "overlay": {
+        "type": "card",
+        "value": "7조 5,600억",
+        "label": "2027년 정책서민금융 보증공급"
+      }
+    },
+    {
+      "id": "s25",
+      "section": "4. 서민금융 지원",
+      "para": 24,
+      "duration_sec": 10,
+      "image_prompt": "coins stack",
+      "stock_query": "coins stack",
+      "motion": "pan_right",
+      "overlay": {
+        "type": "lower_third",
+        "text": "신규 · 민생지킴대출"
+      }
+    },
+    {
+      "id": "s26",
+      "section": "4. 서민금융 지원",
+      "para": 24,
+      "duration_sec": 10,
+      "image_prompt": null,
+      "motion": "none",
+      "overlay": {
+        "type": "table",
+        "title": "민생지킴대출 (신규)",
+        "columns": [
+          "항목",
+          "내용"
+        ],
+        "rows": [
+          [
+            "대상",
+            "신용점수 하위 50% 이하"
+          ],
+          [
+            "1차",
+            "100만 원 · 연 4.5%"
+          ],
+          [
+            "2차",
+            "6개월 성실상환 시 100만 원 추가"
+          ],
+          [
+            "공급",
+            "연 6천억 원 (정부·민간 각 3천억)"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "s27",
+      "section": "4. 서민금융 지원",
+      "para": 25,
+      "duration_sec": 10,
+      "image_prompt": "stepping stones",
+      "stock_query": "stepping stones",
+      "motion": "pan_left",
+      "overlay": {
+        "type": "card",
+        "value": "금리 3%대",
+        "label": "징검다리론 · 정부가 이자 3.5%p 지원"
+      }
+    },
+    {
+      "id": "s28",
+      "section": "4. 서민금융 지원",
+      "para": 26,
+      "duration_sec": 10,
+      "image_prompt": "young adult laptop",
+      "stock_query": "young adult laptop",
+      "motion": "zoom_in",
+      "overlay": {
+        "type": "lower_third",
+        "text": "신설 · 청년기회자금"
+      }
+    },
+    {
+      "id": "s29",
+      "section": "4. 서민금융 지원",
+      "para": 27,
+      "duration_sec": 10,
+      "image_prompt": "smartphone hand",
+      "stock_query": "smartphone hand",
+      "motion": "pan_right",
+      "overlay": {
+        "type": "lower_third",
+        "text": "출시일·조건은 서민금융진흥원 공고 확인"
+      }
+    },
+    {
+      "id": "s30",
+      "section": "5. 나에게 맞는 지원",
+      "para": 28,
+      "duration_sec": 10,
+      "image_prompt": "signpost",
+      "stock_query": "signpost",
+      "motion": "zoom_out",
+      "overlay": {
+        "type": "chips",
+        "items": [
+          "나에게 맞는 지원은?"
+        ]
+      }
+    },
+    {
+      "id": "s31",
+      "section": "5. 나에게 맞는 지원",
+      "para": 29,
+      "duration_sec": 10,
+      "image_prompt": null,
+      "motion": "none",
+      "overlay": {
+        "type": "flow",
+        "title": "나에게 맞는 지원 찾기",
+        "question": "사업자등록이 있나요?",
+        "branches": [
+          {
+            "label": "예 · 사장님",
+            "items": [
+              [
+                "운영자금이 필요해요",
+                "정책자금 · 지역신보 보증"
+              ],
+              [
+                "빚 부담이 너무 커요",
+                "새출발기금 상담"
+              ],
+              [
+                "가게를 정리하려 해요",
+                "희망리턴패키지"
+              ]
+            ]
+          },
+          {
+            "label": "아니오",
+            "items": [
+              [
+                "신용이 낮아 대출이 어려워요",
+                "햇살론 · 민생지킴대출"
+              ],
+              [
+                "청년이에요",
+                "햇살론유스 · 청년기회자금"
+              ],
+              [
+                "빚이 여러 곳이라 버거워요",
+                "채무조정 상담 먼저"
+              ]
+            ]
+          }
+        ],
+        "show": 1
+      }
+    },
+    {
+      "id": "s32",
+      "section": "5. 나에게 맞는 지원",
+      "para": 31,
+      "duration_sec": 10,
+      "image_prompt": null,
+      "motion": "none",
+      "overlay": {
+        "type": "flow",
+        "title": "나에게 맞는 지원 찾기",
+        "question": "사업자등록이 있나요?",
+        "branches": [
+          {
+            "label": "예 · 사장님",
+            "items": [
+              [
+                "운영자금이 필요해요",
+                "정책자금 · 지역신보 보증"
+              ],
+              [
+                "빚 부담이 너무 커요",
+                "새출발기금 상담"
+              ],
+              [
+                "가게를 정리하려 해요",
+                "희망리턴패키지"
+              ]
+            ]
+          },
+          {
+            "label": "아니오",
+            "items": [
+              [
+                "신용이 낮아 대출이 어려워요",
+                "햇살론 · 민생지킴대출"
+              ],
+              [
+                "청년이에요",
+                "햇살론유스 · 청년기회자금"
+              ],
+              [
+                "빚이 여러 곳이라 버거워요",
+                "채무조정 상담 먼저"
+              ]
+            ]
+          }
+        ],
+        "show": 2
+      }
+    },
+    {
+      "id": "s33",
+      "section": "5. 나에게 맞는 지원",
+      "para": 33,
+      "duration_sec": 10,
+      "image_prompt": "customer service desk",
+      "stock_query": "customer service desk",
+      "motion": "pan_right",
+      "overlay": {
+        "type": "lower_third",
+        "text": "내 조건은 공식 창구 상담이 가장 정확"
+      }
+    },
+    {
+      "id": "s34",
+      "section": "6. 신청 방법·사기 주의",
+      "para": 34,
+      "duration_sec": 10,
+      "image_prompt": "laptop desk",
+      "stock_query": "laptop desk",
+      "motion": "zoom_out",
+      "overlay": {
+        "type": "lower_third",
+        "text": "어디서 신청할까?"
+      }
+    },
+    {
+      "id": "s35",
+      "section": "6. 신청 방법·사기 주의",
+      "para": 35,
+      "duration_sec": 10,
+      "image_prompt": null,
+      "motion": "none",
+      "overlay": {
+        "type": "table",
+        "title": "신청 창구",
+        "columns": [
+          "구분",
+          "온라인",
+          "방문 · 전화"
+        ],
+        "rows": [
+          [
+            "소상공인 정책자금",
+            "정책자금 누리집 · 소상공인24",
+            "소상공인지원센터 · 1533-0100"
+          ],
+          [
+            "서민금융",
+            "서민금융진흥원 누리집 · 앱",
+            "서민금융통합지원센터"
+          ]
+        ],
+        "note": "2026년 기준 안내 · 2027년 공고로 재확인"
+      }
+    },
+    {
+      "id": "s36",
+      "section": "6. 신청 방법·사기 주의",
+      "para": 36,
+      "duration_sec": 10,
+      "image_prompt": "typing keyboard",
+      "stock_query": "typing keyboard",
+      "motion": "zoom_in",
+      "overlay": {
+        "type": "chips",
+        "items": [
+          "자금 선택",
+          "약관 동의",
+          "신청서",
+          "서류 제출",
+          "결과 조회"
+        ]
+      }
+    },
+    {
+      "id": "s37",
+      "section": "6. 신청 방법·사기 주의",
+      "para": 37,
+      "duration_sec": 10,
+      "image_prompt": "hourglass",
+      "stock_query": "hourglass",
+      "motion": "pan_right",
+      "overlay": {
+        "type": "lower_third",
+        "text": "예산 소진 시 조기 마감 · 서류 미리 준비"
+      }
+    },
+    {
+      "id": "s38",
+      "section": "6. 신청 방법·사기 주의",
+      "para": 38,
+      "duration_sec": 10,
+      "image_prompt": "smartphone app",
+      "stock_query": "smartphone app",
+      "motion": "zoom_out",
+      "overlay": {
+        "type": "lower_third",
+        "text": "서민금융진흥원 누리집 · 앱 · 통합지원센터"
+      }
+    },
+    {
+      "id": "s39",
+      "section": "6. 신청 방법·사기 주의",
+      "para": 39,
+      "duration_sec": 10,
+      "image_prompt": null,
+      "motion": "none",
+      "overlay": {
+        "type": "summary",
+        "title": "미리 챙길 서류",
+        "items": [
+          "신분증",
+          "사업자등록증",
+          "소득 · 매출 확인 서류"
+        ]
+      }
+    },
+    {
+      "id": "s40",
+      "section": "6. 신청 방법·사기 주의",
+      "para": 40,
+      "duration_sec": 10,
+      "image_prompt": "warning sign",
+      "stock_query": "warning sign",
+      "motion": "zoom_in",
+      "overlay": {
+        "type": "card",
+        "value": "사기 주의",
+        "label": "정책자금을 노린 사기"
+      }
+    },
+    {
+      "id": "s41",
+      "section": "6. 신청 방법·사기 주의",
+      "para": 41,
+      "duration_sec": 10,
+      "image_prompt": "phone call dark",
+      "stock_query": "phone call dark",
+      "motion": "pan_right",
+      "overlay": {
+        "type": "card",
+        "value": "수수료 요구 = 불법",
+        "label": "\"대출 받아 줄게, 수수료 내\" → 의심"
+      }
+    },
+    {
+      "id": "s42",
+      "section": "6. 신청 방법·사기 주의",
+      "para": 42,
+      "duration_sec": 10,
+      "image_prompt": "social media phone",
+      "stock_query": "social media phone",
+      "motion": "zoom_out",
+      "overlay": {
+        "type": "card",
+        "value": "7,855건",
+        "label": "햇살론·미소금융 사칭 광고 2개월 적발 (SNS 78%)"
+      }
+    },
+    {
+      "id": "s43",
+      "section": "6. 신청 방법·사기 주의",
+      "para": 43,
+      "duration_sec": 10,
+      "image_prompt": null,
+      "motion": "none",
+      "overlay": {
+        "type": "summary",
+        "title": "사기 피하는 법",
+        "items": [
+          "공식 누리집 · 창구에서 본인이 직접",
+          "수수료 · 보험 가입 요구는 거절",
+          "이상한 연락은 112 신고"
+        ]
+      }
+    },
+    {
+      "id": "s44",
+      "section": "7. 사례로 보기",
+      "para": 44,
+      "duration_sec": 10,
+      "image_prompt": "people walking street",
+      "stock_query": "people walking street",
+      "motion": "zoom_in",
+      "overlay": {
+        "type": "lower_third",
+        "text": "가상 사례 3가지"
+      }
+    },
+    {
+      "id": "s45",
+      "section": "7. 사례로 보기",
+      "para": 45,
+      "duration_sec": 10,
+      "image_prompt": "tteokbokki",
+      "stock_query": "tteokbokki",
+      "motion": "pan_right",
+      "overlay": {
+        "type": "lower_third",
+        "text": "가상 사례 ① 분식집 김 사장님 · 운영자금"
+      }
+    },
+    {
+      "id": "s46",
+      "section": "7. 사례로 보기",
+      "para": 46,
+      "duration_sec": 10,
+      "image_prompt": "office worker phone",
+      "stock_query": "office worker phone",
+      "motion": "zoom_out",
+      "overlay": {
+        "type": "lower_third",
+        "text": "가상 사례 ② 저신용 직장인 이 씨 · 급전 100만 원"
+      }
+    },
+    {
+      "id": "s47",
+      "section": "7. 사례로 보기",
+      "para": 46,
+      "duration_sec": 10,
+      "image_prompt": null,
+      "motion": "none",
+      "overlay": {
+        "type": "calc",
+        "lines": [
+          "민생지킴대출 100만 원 × 연 4.5%",
+          "= 1년 이자 약 4만 5천 원"
+        ],
+        "note": "가상 사례 · 단순 계산, 실제 상환 방식은 공고 확인"
+      }
+    },
+    {
+      "id": "s48",
+      "section": "7. 사례로 보기",
+      "para": 47,
+      "duration_sec": 10,
+      "image_prompt": "shop shutter closed",
+      "stock_query": "shop shutter closed",
+      "motion": "zoom_in",
+      "overlay": {
+        "type": "lower_third",
+        "text": "가상 사례 ③ 폐업 고민 박 사장님 · 채무조정"
+      }
+    },
+    {
+      "id": "s49",
+      "section": "7. 사례로 보기",
+      "para": 48,
+      "duration_sec": 10,
+      "image_prompt": "documents signing",
+      "stock_query": "documents signing",
+      "motion": "pan_right",
+      "overlay": {
+        "type": "lower_third",
+        "text": "실제 금리·상환 방식은 공고 기준"
+      }
+    },
+    {
+      "id": "s50",
+      "section": "8. 마무리",
+      "para": 49,
+      "duration_sec": 10,
+      "image_prompt": "notebook desk",
+      "stock_query": "notebook desk",
+      "motion": "zoom_out",
+      "overlay": {
+        "type": "lower_third",
+        "text": "오늘의 핵심 3줄"
+      }
+    },
+    {
+      "id": "s51",
+      "section": "8. 마무리",
+      "para": 50,
+      "duration_sec": 10,
+      "image_prompt": null,
+      "motion": "none",
+      "overlay": {
+        "type": "summary",
+        "title": "오늘의 핵심",
+        "items": [
+          "소상공인 융자 4조 5,500억 · 이차보전 전환 예정",
+          "햇살론 이자 페이백 · 민생지킴대출 신설",
+          "공식 창구 직접 신청 · 수수료 요구는 사기"
+        ]
+      }
+    },
+    {
+      "id": "s52",
+      "section": "8. 마무리",
+      "para": 53,
+      "duration_sec": 10,
+      "image_prompt": "city skyline night",
+      "stock_query": "city skyline night",
+      "motion": "zoom_in",
+      "overlay": {
+        "type": "subscribe"
+      }
+    }
+  ],
+  "thumbnails": [
+    {
+      "name": "A",
+      "bg": "s03.jpg",
+      "tag": "오늘의뉴스 · 2027 예산",
+      "lines": [
+        [
+          "소상공인 융자",
+          "white"
+        ],
+        [
+          "4조 5,500억",
+          "gold"
+        ],
+        [
+          "나도 받을 수 있을까?",
+          "white"
+        ]
+      ],
+      "arrow": true
+    },
+    {
+      "name": "B",
+      "bg": "s25.jpg",
+      "tag": "서민금융 신설",
+      "lines": [
+        [
+          "신용 낮아도",
+          "white"
+        ],
+        [
+          "100만 원 4.5%",
+          "gold"
+        ],
+        [
+          "민생지킴대출 총정리",
+          "white"
+        ]
+      ],
+      "arrow": false
+    }
+  ]
+}
