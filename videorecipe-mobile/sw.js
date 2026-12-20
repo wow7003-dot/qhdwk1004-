@@ -1,5 +1,5 @@
 // 서비스 워커: 앱 화면을 기기에 저장 → 빠른 실행 + 오프라인에서도 보관함 열람
-const VERSION = 'vr-mobile-1.0.0';
+const VERSION = 'vr-mobile-1.1.0';
 const SHELL = [
   './', 'index.html', 'css/style.css', 'manifest.webmanifest',
   'js/app.js', 'js/store.js', 'js/youtube.js', 'js/ai.js', 'js/util.js',

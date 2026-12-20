@@ -3,14 +3,14 @@ import { fmtNum, fmtDur } from './util.js';
 
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models/';
 
-export async function askGemini(prompt, s) {
+export async function askGemini(prompt, s, maxTokens = 8192) {
   if (!s.geminiKey) throw new Error('Gemini API 키가 없습니다.');
   const res = await fetch(`${GEMINI}${encodeURIComponent(s.geminiModel || 'gemini-2.5-flash')}:generateContent`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': s.geminiKey },
     body: JSON.stringify({
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.7, maxOutputTokens: 4096 },
+      generationConfig: { temperature: 0.7, maxOutputTokens: maxTokens },
     }),
   });
   const data = await res.json().catch(() => ({}));
@@ -29,7 +29,7 @@ export async function runAI(kind, payload, s) {
   const useGemini = s.aiMode === 'gemini' || (s.aiMode === 'auto' && s.geminiKey);
   if (useGemini) {
     try {
-      const text = await askGemini(buildPrompt(kind, payload), s);
+      const text = await askGemini(buildPrompt(kind, payload), s, kind === 'script' ? 24000 : 8192);
       return { text, engine: 'Gemini (' + s.geminiModel + ')' };
     } catch (e) {
       if (s.aiMode === 'gemini') throw e;
@@ -57,6 +57,35 @@ function buildPrompt(kind, p) {
   if (kind === 'channel') {
     const c = p.channel;
     return head + `[채널 분석] ${c.title} (${c.handle}) | 구독자 ${c.subs == null ? '비공개' : fmtNum(c.subs)} | 총 영상 ${c.videoCount} | 총 조회수 ${fmtNum(c.views)}\n채널 소개: ${c.description.slice(0, 500)}\n\n최근 영상:\n${p.videos.map(vLine).join('\n')}\n\n다음을 분석해라:\n1. 채널 콘셉트와 타깃 시청자\n2. 잘 된 영상 vs 안 된 영상의 차이\n3. 업로드 주기와 영상 길이 전략\n4. 이 채널을 벤치마킹할 때 따라 할 점 / 차별화할 점\n5. 이 채널 스타일로 만들 수 있는 새 영상 아이디어 5개`;
+  }
+  if (kind === 'script') {
+    const refs = (p.refs || []).slice(0, 10).map(vLine).join('\n') || '없음';
+    return `너는 조회수 높은 한국 유튜브 롱폼 채널의 메인 작가다. 아래 조건으로 바로 녹음할 수 있는 완성 대본을 써라.
+마크다운 소제목과 bullet을 사용하고, 내레이션은 실제로 읽을 문장 그대로 써라. 사실이 불확실한 수치·사건은 지어내지 말고 [확인 필요]라고 표시해라.
+
+[주제] ${p.topic}
+[목표 길이] 약 ${p.minutes}분 (내레이션 약 ${p.minutes * 300}자 내외)
+[말투] ${p.tone}
+[참고한 잘 된 영상]
+${refs}
+${p.analysis ? `[앞서 받은 분석 요약]\n${p.analysis.slice(0, 2500)}` : ''}
+
+반드시 아래 순서와 소제목으로 출력해라:
+# 제목 후보 5개
+# 썸네일 문구 3개 (각 10자 이내, 큰 글씨용)
+# 0. 오프닝 후킹 (0:00~0:30)
+- 내레이션: (시청자가 끝까지 볼 이유를 약속하는 문장)
+- 장면: (화면에 보여줄 것)
+- 이미지 프롬프트(영문): (AI 이미지 생성용, 16:9, 한 줄)
+# 1~N. 본문 챕터 (챕터 ${Math.max(4, Math.round(p.minutes / 2))}개 내외, 각 챕터에 대략 시작 시간 표시)
+각 챕터마다:
+- 내레이션: (문단 단위로 충분히 길게)
+- 장면 1, 장면 2 …: 각 장면마다 "화면 설명" + "이미지 프롬프트(영문)"
+- 자막 강조 문구: (한 줄)
+# 마무리 (요약 + 다음 영상 예고 + 구독·댓글 유도)
+# 영상 설명란 (3~5줄 + 챕터 타임스탬프)
+# 태그 15개
+# 제작 체크리스트 (그림 장수, 예상 내레이션 길이, BGM 분위기)`;
   }
   if (kind === 'compare') {
     return head + `[관심 채널 비교 분석]\n${p.rows.map(r => `- ${r.title}: 구독자 ${r.subs == null ? '비공개' : fmtNum(r.subs)}, 최근 평균 조회수 ${fmtNum(r.avgViews)}, 평균 배율 ${r.avgMult == null ? '-' : r.avgMult.toFixed(2)}x, 주간 업로드 ${r.perWeek.toFixed(1)}개, 최고 영상 "${r.best?.title || '-'}"`).join('\n')}\n\n1. 채널별 강점/약점\n2. 지금 가장 성장세가 좋은 채널과 이유\n3. 이 채널들 사이에서 내가 공략할 빈 자리(포지셔닝)\n4. 4주 콘텐츠 계획 제안`;
@@ -102,6 +131,7 @@ export function localAnalyze(kind, p) {
   if (kind === 'video') return localVideo(p);
   if (kind === 'channel') return localList(p.videos, `채널 「${p.channel.title}」`, p.channel);
   if (kind === 'compare') return localCompare(p.rows);
+  if (kind === 'script') return localScript(p);
   return localList(p.videos, `검색어 「${p.query}」`);
 }
 
@@ -204,4 +234,42 @@ ${sorted.map((r, i) => `${i + 1}. **${r.title}** – 평균 배율 ${r.avgMult =
 
 ## 🔥 채널별 최고 영상
 ${rows.map(r => `- ${r.title}: ${r.best ? `"${r.best.title}" (${fmtNum(r.best.views)}회, ${r.best.multiplier ? r.best.multiplier.toFixed(1) + 'x' : '-'})` : '-'}`).join('\n')}`;
+}
+
+// 로컬 대본 틀 (Gemini 없이) – 빈칸을 채워 쓰는 구조 가이드
+function localScript(p) {
+  const n = Math.max(4, Math.round(p.minutes / 2));
+  const kw = keywords([p.topic, ...(p.refs || []).map(v => v.title)], 6).map(k => k[0]);
+  const per = Math.round((p.minutes * 60 - 60) / n);
+  const t = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const chapters = Array.from({ length: n }, (_, i) => `## ${i + 1}. 챕터 ${i + 1} (${t(30 + i * per)}~)
+- 내레이션: (약 ${Math.round(p.minutes * 300 / n)}자) 「${p.topic}」의 ${['배경/시작', '핵심 사실', '반전 포인트', '구체적 사례', '숫자로 보는 결과', '오해와 진실', '실전 팁', '정리'][i % 8]}을(를) 이야기합니다.
+- 장면: 그림 ${Math.max(2, Math.round(per / 15))}장 (15초마다 1장 교체 권장)
+- 이미지 프롬프트(영문): cinematic illustration of ${kw[0] || 'the topic'}, scene ${i + 1}, 16:9, detailed
+- 자막 강조 문구: (이 챕터의 한 줄 요약)`).join('\n\n');
+  return `> ℹ️ 로컬 모드: 완성 대본 대신 **빈칸을 채우는 대본 틀**입니다. [설정]에 Gemini 무료 키를 넣으면 내레이션까지 완성된 대본이 나옵니다.
+
+# 제목 후보
+- ${p.topic}, 아무도 몰랐던 진짜 이야기
+- ${p.minutes}분 만에 정리하는 ${p.topic}
+- ${p.topic}의 결말 (끝까지 보세요)
+
+# 썸네일 문구
+- ${(kw[0] || p.topic).slice(0, 8)}의 진실
+- 결국 이렇게 됐다
+
+# 0. 오프닝 후킹 (0:00~0:30)
+- 내레이션: "${p.topic}… 사실 우리가 알던 것과 완전히 다릅니다. 오늘 영상 끝까지 보시면 그 이유를 알게 됩니다."
+- 장면: 가장 강렬한 그림 1장 + 큰 자막
+- 이미지 프롬프트(영문): dramatic cinematic shot about ${kw[0] || 'the topic'}, 16:9
+
+${chapters}
+
+# 마무리
+- 내레이션: 오늘 내용 3줄 요약 → "다음 영상에서는 ○○를 다룹니다" → 구독·좋아요·댓글 질문 하나
+
+# 제작 체크리스트
+- 목표 길이 ${p.minutes}분 · 내레이션 약 ${p.minutes * 300}자 · 그림 약 ${p.minutes * 4}장
+- 말투: ${p.tone}
+- 핵심 키워드: ${kw.join(', ')}`;
 }
