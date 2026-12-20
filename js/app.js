@@ -58,10 +58,12 @@ function needKey() {
   return true;
 }
 
+let lastAIText = '';
 async function withAI(kind, payload, target) {
   target.innerHTML = loading();
   try {
     const r = await runAI(kind, payload, S);
+    lastAIText = r.text;
     target.innerHTML = `<div class="ai">${md(r.text)}<div class="engine">분석 엔진: ${esc(r.engine)}</div><div class="btns"><button class="ghost" data-copy>결과 복사</button></div></div>`;
     target.querySelector('[data-copy]').onclick = () => navigator.clipboard?.writeText(r.text).then(() => toast('복사했습니다.'));
   } catch (e) {
@@ -180,6 +182,7 @@ function openVideo(v, autoAI = false) {
     ${v.tags.length ? `<p class="hint">🏷️ ${v.tags.slice(0, 15).map(esc).join(' · ')}</p>` : ''}
     <div class="btns">
       <button class="primary" id="vAiBtn">🤖 AI 영상 분석 (댓글 포함)</button>
+      <button class="primary" id="vScriptBtn">📝 롱폼 대본 만들기</button>
       <button class="ghost" id="vCopyTitle">제목 복사</button>
       <a class="ghost filebtn" href="${esc(v.thumb.replace(/\/[^/]+$/, '/maxresdefault.jpg'))}" target="_blank" rel="noopener">썸네일 원본</a>
     </div>
@@ -191,6 +194,7 @@ function openVideo(v, autoAI = false) {
     withAI('video', { video: v, comments }, box);
   };
   $('#vAiBtn').onclick = run;
+  $('#vScriptBtn').onclick = () => openScript({ topic: v.title, refs: [v], analysis: $('#vAi').innerText.trim() });
   if (autoAI) run();
 }
 
@@ -297,6 +301,7 @@ async function searchVideos(q, more = false) {
 $('#videoForm').onsubmit = e => { e.preventDefault(); $('#videoQ').blur(); searchVideos($('#videoQ').value); };
 $('#moreBtn').onclick = () => searchVideos(state.query, true);
 $('#csvBtn').onclick = () => download(`${state.query}_검색결과.csv`, toCSV(applyClientFilters(state.raw)), 'text/csv');
+$('#scriptListBtn').onclick = () => openScript({ topic: state.query, refs: applyClientFilters(state.raw).sort((a, b) => (b.multiplier ?? 0) - (a.multiplier ?? 0)) });
 $('#aiListBtn').onclick = () => {
   openSheet(`AI 트렌드 분석: ${state.query}`, '<div id="listAi"></div>');
   withAI('list', { query: state.query, videos: applyClientFilters(state.raw).sort((a, b) => (b.multiplier ?? 0) - (a.multiplier ?? 0)) }, $('#listAi'));
@@ -306,6 +311,43 @@ function renderHistory() {
   const h = history.list().filter(x => x.type === 'v').slice(0, 10);
   $('#historyChips').innerHTML = h.map(x => `<button class="chip" data-q="${esc(x.q)}">${esc(x.q)}</button>`).join('');
   $$('#historyChips .chip').forEach(b => b.onclick = () => { $('#videoQ').value = b.dataset.q; searchVideos(b.dataset.q); });
+}
+
+// ── 롱폼 대본 만들기 ─────────────────────────
+function openScript({ topic = '', refs = [], analysis = '' }) {
+  openSheet('📝 롱폼 대본 만들기', `
+    <label class="field">영상 주제 (자유롭게 고쳐 쓰세요)
+      <input id="scTopic" value="${esc(topic)}" placeholder="예: 조선 왕들의 하루 식단">
+    </label>
+    <div class="row2">
+      <label class="field">영상 길이<select id="scMin">
+        <option value="5">약 5분</option><option value="8">약 8분</option><option value="10" selected>약 10분</option><option value="15">약 15분</option><option value="20">약 20분</option>
+      </select></label>
+      <label class="field">말투<select id="scTone">
+        <option>차분한 다큐멘터리 내레이션</option><option>친근한 이야기꾼 (반말 섞인 구어체)</option>
+        <option>긴장감 있는 미스터리·스릴러</option><option>정보 전달형 강의</option><option>유머러스한 예능 톤</option>
+      </select></label>
+    </div>
+    ${refs.length ? `<p class="hint">참고 영상 ${Math.min(refs.length, 10)}개의 성공 패턴을 반영합니다.${analysis ? ' 앞서 받은 AI 분석도 함께 반영합니다.' : ''}</p>` : ''}
+    <div class="btns"><button class="primary" id="scGo">✨ 대본 생성</button></div>
+    <p class="hint">Gemini 키가 있으면 완성 대본(1~2분 소요), 없으면 빈칸을 채우는 대본 틀이 나옵니다.</p>
+    <div id="scOut"></div>`);
+  $('#scGo').onclick = async () => {
+    const t = $('#scTopic').value.trim();
+    if (!t) return toast('주제를 입력해 주세요.');
+    const minutes = +$('#scMin').value, tone = $('#scTone').value;
+    const out = $('#scOut');
+    $('#scGo').disabled = true;
+    await withAI('script', { topic: t, minutes, tone, refs, analysis }, out);
+    $('#scGo').disabled = false;
+    const text = out.querySelector('.ai')?.innerText || '';
+    if (text && !out.querySelector('[data-dl]')) {
+      const b = document.createElement('button');
+      b.className = 'ghost'; b.dataset.dl = '1'; b.textContent = '📄 대본 파일(.txt) 저장';
+      b.onclick = () => download(`대본_${t.slice(0, 20)}.txt`, lastAIText || text);
+      out.querySelector('.btns')?.appendChild(b);
+    }
+  };
 }
 
 // ── 채널 검색 ───────────────────────────────

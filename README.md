@@ -52,7 +52,7 @@
 3. **Source**: `Deploy from a branch`
 4. **Branch**: `main` (또는 이 코드가 있는 브랜치 `claude/sleepy-heisenberg-ges0xb`) / 폴더 `/ (root)` → **Save**
 5. 1~3분 후 아래 주소로 접속하면 앱이 열립니다.
-   **`https://wow7003-dot.github.io/qhdwk1004-/videorecipe-mobile/`**
+   **`https://wow7003-dot.github.io/qhdwk1004-/`**
 
 > `main`을 선택했다면 먼저 이 브랜치를 `main`에 합쳐야(Pull Request → Merge) 합니다. 바로 쓰고 싶으면 브랜치를 `claude/sleepy-heisenberg-ges0xb`로 선택하세요.
 
