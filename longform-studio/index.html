@@ -64,6 +64,7 @@ input[type=range],input[type=checkbox]{accent-color:var(--rec)}
 .styles small,.voices small{display:block;font-weight:400;font-size:13px;color:var(--mut);margin-top:3px}
 .styles button.on,.voices button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .styles button.on small,.voices button.on small{color:inherit;opacity:.8}
+.styles .ok{font-size:11px;font-weight:600;padding:1px 6px;border-radius:8px;background:#e7f3e9;color:#1e6b34;vertical-align:middle}
 .vtabs{display:flex;gap:6px;margin-top:8px}.vtabs button{min-height:40px;font-size:14px}.vtabs button.on{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--rec)}
 .now{font-size:14px;margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
 @media(max-width:420px){.styles,.voices{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
@@ -409,7 +410,7 @@ function stat(){const n=$('script').value.replace(/\[장면\s*\d+\]/g,'').replac
 function splitScenes(){
   const raw=$('script').value.trim();if(!raw)return;
   let parts=raw.split(/\[\s*장면\s*\d+\s*\]|^#+.*장면.*$/m).map(s=>s.trim()).filter(Boolean);
-  if(parts.length<2)parts=raw.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean); // 번호가 없으면 빈 줄 기준
+  if(parts.length<2)parts=raw.replace(/\[\s*장면\s*\d+\s*\]/g,'').trim().split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean); // 번호가 없으면 빈 줄 기준
   const old=scenes;
   scenes=parts.map((text,i)=>Object.assign({id:Date.now()+i,text,prompt:'',img:null,aud:null},old[i]?{prompt:old[i].prompt,img:old[i].img,aud:old[i].aud,imgEl:old[i].imgEl,audBuf:old[i].audBuf}:{},{text}));
   renderScenes();save();
@@ -632,18 +633,18 @@ async function narrate(idx,btn){
 
 /* ---------- 이미지 자동 만들기 ---------- */
 const IMG_STYLES=[
- {n:'수채화',d:'맑고 부드러운 물감',p:'soft watercolor painting, delicate brush strokes, paper texture, gentle washes of color',svg:1},
+ {n:'수채화',f:1,d:'맑고 부드러운 물감',p:'soft watercolor painting, delicate brush strokes, paper texture, gentle washes of color',svg:1},
  {n:'3D 애니메이션',d:'입체 캐릭터 영화풍',p:'3D animated film still, stylized expressive characters, soft global illumination, detailed 3D render'},
- {n:'2D 애니메이션',d:'셀 애니메이션',p:'2D anime style illustration, clean line art, cel shading, vibrant colors, detailed painted background',svg:1},
- {n:'동화책',d:'포근한 그림책',p:"children's picture book illustration, warm whimsical colors, soft textures, gentle storybook mood",svg:1},
+ {n:'2D 애니메이션',f:1,d:'셀 애니메이션',p:'2D anime style illustration, clean line art, cel shading, vibrant colors, detailed painted background',svg:1},
+ {n:'동화책',f:1,d:'포근한 그림책',p:"children's picture book illustration, warm whimsical colors, soft textures, gentle storybook mood",svg:1},
  {n:'실사 사진',d:'진짜 사진처럼',p:'photorealistic photograph, natural lighting, 35mm lens, realistic details, documentary photography'},
  {n:'시네마틱 다큐',d:'영화 같은 장면',p:'cinematic film still, dramatic lighting, wide shot, rich color grading, highly detailed'},
- {n:'유화',d:'고전 회화',p:'classical oil painting, visible brush strokes, rich textures, old master style'},
- {n:'한국화·수묵화',d:'역사 이야기',p:'traditional Korean ink wash painting, hanji paper texture, muted earth tones, elegant brushwork',svg:1},
+ {n:'유화',f:1,d:'고전 회화',p:'classical oil painting, visible brush strokes, rich textures, old master style'},
+ {n:'한국화·수묵화',f:1,d:'역사 이야기',p:'traditional Korean ink wash painting, hanji paper texture, muted earth tones, elegant brushwork',svg:1},
  {n:'웹툰',d:'깔끔한 한국 웹툰',p:'Korean webtoon style digital illustration, clean lines, soft cel shading, expressive characters',svg:1},
- {n:'연필 스케치',d:'손그림 느낌',p:'detailed pencil sketch, graphite shading, hand-drawn on paper',svg:1},
+ {n:'연필 스케치',f:1,d:'손그림 느낌',p:'detailed pencil sketch, graphite shading, hand-drawn on paper',svg:1},
  {n:'클레이·미니어처',d:'점토 인형',p:'claymation style, handmade clay figures, miniature diorama, soft studio lighting'},
- {n:'플랫 일러스트',d:'설명·강의용',p:'clean flat vector illustration, bold simple shapes, limited color palette, minimal',svg:1},
+ {n:'플랫 일러스트',f:1,d:'설명·강의용',p:'clean flat vector illustration, bold simple shapes, limited color palette, minimal',svg:1},
  {n:'미스터리·공포',d:'어둡고 으스스한',p:'dark moody atmosphere, low key lighting, fog, eerie cinematic mood, desaturated colors'},
  {n:'빈티지 사진',d:'옛날 필름 느낌',p:'vintage film photograph, faded colors, film grain, old photo look'},
  {n:'픽셀 아트',d:'레트로 게임',p:'detailed pixel art, 16-bit retro game style, crisp pixels',svg:1}];
@@ -690,16 +691,16 @@ async function gemText(prompt){
     catch(e){if(e&&e.code==='stop'&&/키가 맞지/.test(e.message))throw e;if(m==='gemini-3.1-flash-lite')throw e}
   }
 }
-function drawImgStyles(){$('imgStyles').innerHTML=IMG_STYLES.map((t,i)=>`<button data-is="${i}" class="${i===imgStyle?'on':''}" aria-pressed="${i===imgStyle}">${esc(t.n)}<small>${esc(t.d)}</small></button>`).join('');engUI()}
+function drawImgStyles(){const fr=$('imgEng').value==='poll';$('imgStyles').innerHTML=IMG_STYLES.map((t,i)=>`<button data-is="${i}" class="${i===imgStyle?'on':''}" aria-pressed="${i===imgStyle}">${esc(t.n)}${fr&&t.f?' <span class="ok">무료 추천</span>':''}<small>${esc(t.d)}</small></button>`).join('');engUI()}
 function engUI(){
   const e=$('imgEng').value;$('pkeyBox').classList.toggle('hide',e!=='pkey');$('gemBox').classList.toggle('hide',e!=='gem');
   let w='';if(e==='claude'&&!IMG_STYLES[imgStyle].svg)w=`Claude 그림은 도형으로 그려서 "${IMG_STYLES[imgStyle].n}" 스타일은 제대로 안 나와요. Pollinations를 고르세요.`;
-  if(e==='poll')w='무료는 작은 모델이라 그림이 어색할 수 있어요. 품질이 중요하면 고화질(키)을 쓰세요.';
+  if(e==='poll')w=IMG_STYLES[imgStyle].f?'무료 모드: 작은 모델에 맞게 장면을 단순하게 그리고, 받은 그림을 선명하게 보정해요. 그림이 이상한 장면은 "AI 그림"을 다시 누르면 새로 뽑아요.':`무료 모델은 "${IMG_STYLES[imgStyle].n}"을 잘 못 그려요. "무료 추천" 표시가 있는 수채화·동화책·유화·한국화 같은 그림체가 훨씬 자연스러워요.`;
   if(e==='gem')w='Gemini 그림은 결제를 연결한 키만 돼요(장당 약 $0.034). 무료 키는 그림 0장이에요.';
   $('engWarn').textContent=w;$('engWarn').classList.toggle('hide',!w);
 }
 $('imgStyles').onclick=e=>{const b=e.target.closest('[data-is]');if(!b)return;imgStyle=+b.dataset.is;drawImgStyles();saveImgSet()};
-$('imgEng').onchange=()=>{engUI();saveImgSet();if($('imgEng').value!=='claude')canPoll()};
+$('imgEng').onchange=()=>{drawImgStyles();saveImgSet();if($('imgEng').value!=='claude')canPoll()};
 $('pModel').onchange=saveImgSet;
 $('pKey').value=pkeyGet();$('pKey').onchange=()=>{pkeySet($('pKey').value.trim())};
 drawImgStyles();
@@ -718,7 +719,10 @@ const PROMPT_RULES=`Rules for each scene prompt (English, 25-50 words):
 - Describe recurring characters with the SAME fixed appearance every time (age, clothing, hair), taken from the visual bible.
 - Say the camera framing (wide shot, close-up, over-the-shoulder...) and lighting.
 - No art-style words (the style is added separately). No text, letters, captions or logos in the image.`;
+const FREE_RULES=`
+- IMPORTANT: the image model is small. Keep every scene SIMPLE (20-40 words): one clear main subject (at most two people), a simple readable background, medium or wide shot. Avoid crowds, hands holding small objects, close-up hands, mirrors, signs, and complicated interactions between people.`;
 async function makePrompts(idx,force){
+  const RULES=PROMPT_RULES+($('imgEng').value==='poll'?FREE_RULES:'');
   const topic=$('topic').value.trim(),todo=idx.filter(i=>force||!scenes[i].prompt);if(!todo.length)return;
   const all=scenes.map((s,i)=>`[${i+1}] ${s.text}`).join('\n');
   const gk=!sample&&gkeyGet();
@@ -728,7 +732,7 @@ async function makePrompts(idx,force){
       $('imgStat').textContent=`대본을 읽고 그림 설명 만드는 중… (${Math.min(c+12,todo.length)}/${todo.length})`;
       const ask=`You are the art director for a Korean YouTube documentary${topic?` about "${topic}"`:''}. Read the whole script, then write image-generation prompts for the requested scenes.
 ${imgBible?`Visual bible (keep it): ${imgBible}`:'First write a short "bible" (max 60 words): era, place, and the fixed look of each recurring character.'}
-${PROMPT_RULES}
+${RULES}
 
 Whole script:
 ${all.slice(0,30000)}
@@ -747,7 +751,7 @@ Answer as JSON: {"bible": "...", "scenes": [{"n": <scene number>, "prompt": "...
   for(let k=0;k<todo.length&&!imgStop;k++){
     const i=todo[k];$('imgStat').textContent=`그림 설명 만드는 중… (${k+1}/${todo.length})`;
     const ctx=[scenes[i-1],scenes[i],scenes[i+1]].map((s,j)=>s?`${['Before','THIS SCENE','After'][j]}: ${s.text.slice(0,300)}`:'').filter(Boolean).join('\n');
-    const ask=`Art director for a Korean documentary${topic?` about "${topic}"`:''}. Write ONE English image prompt for THIS SCENE.\n${PROMPT_RULES}\n${ctx}\nAnswer with the prompt only.`;
+    const ask=`Art director for a Korean documentary${topic?` about "${topic}"`:''}. Write ONE English image prompt for THIS SCENE.\n${RULES}\n${ctx}\nAnswer with the prompt only.`;
     try{
       const key=pkeyGet();let t;
       if(key){const r=await fetch('https://gen.pollinations.ai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify({model:'openai/gpt-5.4-nano',messages:[{role:'user',content:ask}]})});
@@ -767,6 +771,11 @@ $('btnMakeP').onclick=async()=>{
   catch(e){$('imgStat').textContent='그림 설명 만들기 실패: '+(e.message||e.code||e)}
   imgBusy=false;
 };
+function words(t,n){const w=String(t).split(/\s+/);return w.length>n?w.slice(0,n).join(' ').replace(/[,;:]$/,''):t}
+function freePrompt(s){ // 작은 무료 모델용: 짧고 또렷하게, 그림체를 앞뒤로 강조
+  const st=IMG_STYLES[imgStyle],extra=$('style').value.trim(),head=st.p.split(',').slice(0,2).join(',');
+  return [st.p,words(s.prompt||s.text,55),imgBible&&words(imgBible,25),extra,`${head}, beautiful composition, clear focal point, natural proportions, coherent details, high quality, sharp focus`,'no text, no letters'].filter(Boolean).join('. ');
+}
 function fullPrompt(s){
   const st=IMG_STYLES[imgStyle],extra=$('style').value.trim();
   return [st.p,s.prompt||s.text,imgBible&&('Consistent world: '+imgBible),extra,'no text, no letters, no watermark'].filter(Boolean).join('. ');
@@ -783,11 +792,23 @@ function cleanSvg(t){
   if(!/xmlns=/.test(v))v=v.replace(/<svg/i,'<svg xmlns="http://www.w3.org/2000/svg"');
   return v;
 }
-async function rasterize(blob,w=1280,h=720){
+async function rasterize(blob,w=1280,h=720,boost){
   const u=URL.createObjectURL(blob);try{const im=await loadImg(u);const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
-    const sc=Math.max(w/(im.naturalWidth||w),h/(im.naturalHeight||h));const iw=(im.naturalWidth||w)*sc,ih=(im.naturalHeight||h)*sc;g.drawImage(im,(w-iw)/2,(h-ih)/2,iw,ih);
-    return await new Promise(ok=>c.toBlob(b=>ok(b||blob),'image/jpeg',0.9));
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    const sc=Math.max(w/(im.naturalWidth||w),h/(im.naturalHeight||h));const iw=(im.naturalWidth||w)*sc,ih=(im.naturalHeight||h)*sc;
+    if(boost)g.filter='contrast(1.05) saturate(1.08)';
+    g.drawImage(im,(w-iw)/2,(h-ih)/2,iw,ih);g.filter='none';
+    if(boost)sharpen(c,g);
+    return await new Promise(ok=>c.toBlob(b=>ok(b||blob),'image/jpeg',0.92));
   }catch(e){return blob}finally{URL.revokeObjectURL(u)}
+}
+// 확대하며 흐려진 그림을 또렷하게(언샤프 마스크)
+function sharpen(c,g,amt=0.55){
+  try{const w=c.width,h=c.height,b=document.createElement('canvas');b.width=w;b.height=h;const bg=b.getContext('2d');
+    bg.filter='blur(1.4px)';if(bg.filter!=='blur(1.4px)')return;bg.drawImage(c,0,0);
+    const o=g.getImageData(0,0,w,h),bl=bg.getImageData(0,0,w,h).data,d=o.data;
+    for(let i=0;i<d.length;i+=4)for(let k=0;k<3;k++){const v=d[i+k],x=v+amt*(v-bl[i+k]);d[i+k]=x<0?0:x>255?255:x}
+    g.putImageData(o,0,0)}catch(e){}
 }
 async function genClaude(s){
   if(!sample)throw new Error('Claude를 쓸 수 없어요 (1단계에서 API 키를 넣으세요)');
@@ -808,11 +829,13 @@ async function genPKey(s){
   throw new Error('생성기가 바빠요. 잠시 후 다시 해주세요');
 }
 async function genPoll(s,msg){
-  const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(fullPrompt(s).slice(0,900))+`?width=1280&height=720&seed=${Math.floor(Math.random()*1e9)}`;
+  // 무료 모델(sana)은 768x768 면적이 최대 → 16:9는 1024x576이 가장 크고 선명
+  const url='https://image.pollinations.ai/prompt/'+encodeURIComponent(freePrompt(s).slice(0,900))+`?width=1024&height=576&seed=${Math.floor(Math.random()*1e9)}`;
   for(let tries=0;tries<($('imgAuto').checked?1e6:8)&&!imgStop;tries++){
-    const r=await fetch(url);
-    if(r.ok&&/^image\//.test(r.headers.get('content-type')||''))return await rasterize(await r.blob());
-    for(let k=45;k>0&&!imgStop;k--){msg(`무료 생성기 대기 중… ${k}초 (무료는 45초에 1장)`);await sleep(1000)}
+    let r=null;try{r=await fetch(url)}catch(e){}
+    if(r&&r.ok&&/^image\//.test(r.headers.get('content-type')||''))return await rasterize(await r.blob(),1280,720,true);
+    const ra=r&&parseInt(r.headers.get('retry-after')||'',10),wait=ra>0?ra+1:(r&&r.status===402?45:20);
+    for(let k=wait;k>0&&!imgStop;k--){msg(`무료 생성기 차례 기다리는 중… ${k}초`);await sleep(1000)}
   }
   throw new Error('무료 생성기가 응답하지 않아요');
 }
@@ -833,7 +856,7 @@ async function makeImages(idx,btn){
     $('imgProg').style.width=(k/idx.length*100)+'%';
     try{
       msg('그리는 중…');
-      if(eng==='poll'){const w=45000-(Date.now()-lastPoll);for(let t=Math.ceil(w/1000);t>0&&!imgStop&&lastPoll;t--){msg(`다음 그림까지 ${t}초 (무료는 45초에 1장)`);await sleep(1000)}if(imgStop)break;lastPoll=Date.now();await setImg(s,await genPoll(s,msg))}
+      if(eng==='poll')await setImg(s,await genPoll(s,msg));
       else if(eng==='pkey')await setImg(s,await genPKey(s));
       else if(eng==='gem')await setImg(s,await genGem(s));
       else await setImg(s,await genClaude(s));
